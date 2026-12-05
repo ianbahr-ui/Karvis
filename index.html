@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b16">
+<title>J.A.R.V.I.S. – Mobile Interface</title>
+<style>
+:root{--cyan:#54eaff;--blue:#168bff;--muted:#7795ad;--bg:#050b16}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 35%,#102d48 0,#071321 40%,#030711 100%);color:#e9faff;font-family:Arial,Helvetica,sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(transparent 49.8%,rgba(75,220,255,.035) 50%,transparent 50.2%);background-size:100% 5px;opacity:.5}
+.app{max-width:620px;margin:auto;padding:22px 18px 30px;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2b7690;padding-bottom:14px}
+.brand{letter-spacing:4px;font-size:15px;font-weight:700;color:var(--cyan)}
+.sub{font-size:9px;color:#7194a9;letter-spacing:2px;margin-top:5px}
+.status{font-size:10px;color:#7fe9f4;letter-spacing:1px}
+.status.warn{color:#ffc857}
+main{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:25px}
+.core-wrap{width:min(68vw,270px);aspect-ratio:1;position:relative;display:grid;place-items:center;margin:14px auto 22px}
+.ring{position:absolute;border:1px solid rgba(84,234,255,.48);border-radius:50%;inset:0;box-shadow:0 0 22px #168bff22,inset 0 0 22px #168bff18}
+.ring.r2{inset:9%;border-style:dashed;animation:spin 24s linear infinite}
+.ring.r3{inset:19%;border-color:#168bff;animation:spin 12s linear infinite reverse}
+.ring.r4{inset:28%;border:2px solid #54eaff88;box-shadow:0 0 35px #168bff66,inset 0 0 25px #168bff44}
+.core{width:37%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#eaffff 0,#6cefff 12%,#168bff 42%,#07345d 72%,#020b19 100%);box-shadow:0 0 22px #54eaff,0 0 65px #168bff88;animation:pulse 3s ease-in-out infinite}
+.core:after{content:"";position:absolute;inset:45%;border-radius:50%;background:#fff;box-shadow:0 0 18px #fff}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.07);filter:brightness(1.3)}}
+.listening .core{animation:pulse .7s ease-in-out infinite}
+.listening .ring.r3{border-color:#a6fbff;box-shadow:0 0 25px var(--cyan)}
+h1{font-size:25px;letter-spacing:7px;margin:0;color:#d9faff;text-shadow:0 0 18px #168bff}
+.tagline{font-size:10px;color:#7da9bf;letter-spacing:2px;margin-top:8px}
+.statusline{margin:18px 0 16px;color:var(--cyan);font-size:12px;letter-spacing:1px;min-height:18px;text-align:center}
+.chat{width:100%;border:1px solid #1b536d;background:#061322b8;border-radius:13px;padding:12px;min-height:140px;max-height:250px;overflow:auto;box-shadow:0 0 22px #168bff12}
+.msg{font-size:13px;line-height:1.5;margin:7px 0;padding:9px 11px;border-radius:9px;white-space:pre-wrap}
+.jarvis{background:#0b2940;border-left:2px solid var(--cyan);color:#d9faff}
+.user{background:#102238;border-right:2px solid #168bff;color:#c4d9eb;text-align:right}
+.controls{width:100%;display:flex;gap:9px;margin-top:12px}
+input{min-width:0;flex:1;background:#06101e;border:1px solid #23617b;border-radius:9px;color:white;padding:13px;font-size:14px;outline:none}
+button{border:1px solid #42d9f4;background:linear-gradient(135deg,#0b5479,#09243c);color:#e8fcff;border-radius:9px;padding:12px 14px;font-weight:bold;letter-spacing:.5px}
+button:active{transform:scale(.97)}
+.mic{width:100%;margin-top:11px;padding:15px;border-radius:11px;font-size:13px;letter-spacing:1px}
+.smallrow{display:flex;gap:8px;width:100%;margin-top:9px}
+.smallrow button{flex:1;font-size:11px;background:#091a2b;border-color:#23516b;color:#9bd9e7}
+.note{font-size:10px;color:#68869b;text-align:center;line-height:1.5;margin:17px 5px 0}
+footer{font-size:9px;color:#45677d;text-align:center;letter-spacing:2px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="brand">STARK INDUSTRIES</div><div class="sub">PERSONAL ASSISTANT INTERFACE</div></div><div class="status" id="sys">● SYSTEM ONLINE</div></header>
+<main>
+<div class="core-wrap" id="reactor"><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><div class="ring r4"></div><div class="core"></div></div>
+<h1>J.A.R.V.I.S.</h1><div class="tagline">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+<div class="statusline" id="status">BEREIT, SIR.</div>
+<div class="chat" id="chat" aria-live="polite"><div class="msg jarvis">Guten Tag, Sir. Das mobile JARVIS-Testsystem ist bereit. Wie kann ich Ihnen behilflich sein?</div></div>
+<div class="controls"><input id="entry" placeholder="Nachricht an JARVIS…" autocomplete="off"><button id="send">SENDEN</button></div>
+<button class="mic" id="mic">🎙 MIKROFON AKTIVIEREN</button>
+<div class="smallrow"><button id="stop">SPRACHAUSGABE STOPPEN</button><button id="voice">STIMME TESTEN</button></div>
+<p class="note">Hinweis, Sir: Dies ist ein Frontend-Prototyp. Das Mikrofon funktioniert nur, wenn die Seite über https:// oder http://localhost geöffnet wird – nicht als heruntergeladene Datei (file://). Die Spracherkennung von Chrome braucht außerdem eine Internetverbindung. Die echte KI folgt im nächsten Schritt.</p>
+</main>
+<footer>J.A.R.V.I.S. MOBILE PROTOTYPE · V.0.2</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const chat=$('chat'), statusEl=$('status'), reactor=$('reactor'), sysEl=$('sys');
+let recognition=null, listening=false;
+
+// Aktivierungswort – tolerant, weil die Spracherkennung "Jarvis" oft unterschiedlich schreibt
+const WAKE=/^\s*(?:hey|hallo|ok|okay)?[\s,]*(?:jarvis|jarwis|javis|jervis|charvis|tschawis|dschawis|dscharvis)\b[\s,.:!-]*/i;
+
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+
+// Prüft beim Laden, ob die Seite überhaupt aufs Mikrofon zugreifen darf
+const isFile=location.protocol==='file:';
+const secureOk=!isFile&&window.isSecureContext;
+if(!secureOk){sysEl.textContent='● MIKROFON GESPERRT';sysEl.classList.add('warn')}
+
+function speak(text){
+ if(!('speechSynthesis' in window)){statusEl.textContent='SPRACHAUSGABE NICHT VERFÜGBAR';return}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=.91;u.pitch=.82;
+ const voices=speechSynthesis.getVoices();const v=voices.find(x=>x.lang.toLowerCase().startsWith('de')&&/male| männ|mark|stefan|daniel|google deutsch/i.test(x.name))||voices.find(x=>x.lang.toLowerCase().startsWith('de'));
+ if(v)u.voice=v;u.onstart=()=>statusEl.textContent='JARVIS SPRICHT, SIR';u.onend=()=>statusEl.textContent=listening?'ICH HÖRE ZU, SIR':'BEREIT, SIR';speechSynthesis.speak(u)
+}
+function reply(input){
+ const q=input.replace(WAKE,'').toLowerCase().trim();let answer;
+ if(!q)answer='Ich höre Ihnen zu, Sir.';
+ else if(/hallo|guten tag|hi\b/.test(q))answer='Guten Tag, Sir. Schön, dass Sie da sind. Wie kann ich Ihnen helfen?';
+ else if(/wie spät|uhrzeit|wie viel uhr/.test(q))answer='Es ist '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr, Sir.';
+ else if(/welcher tag|datum|welches datum/.test(q))answer='Heute ist '+new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', Sir.';
+ else if(/wer bist du|dein name/.test(q))answer='Ich bin JARVIS, Ihr persönlicher Assistent. Dieses Testsystem befindet sich noch in der Entwicklung, Sir.';
+ else if(/danke/.test(q))answer='Sehr gerne, Sir.';
+ else if(/witz/.test(q))answer='Warum nehmen Roboter nie an Wettläufen teil? Sie haben Angst vor einem Kurzschluss auf der Zielgeraden, Sir.';
+ else answer='Befehl registriert, Sir. Die Verbindung zur künstlichen Intelligenz ist in diesem Prototyp noch nicht eingerichtet. Sobald das sichere KI-Backend ergänzt ist, kann ich diese Frage richtig beantworten.';
+ add(answer,'jarvis');speak(answer)
+}
+function send(text){const t=(text||$('entry').value).trim();if(!t)return;add(t,'user');$('entry').value='';reply(t)}
+$('send').onclick=()=>send();$('entry').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+$('voice').onclick=()=>speak('Sprachsystem bereit. Guten Tag, Sir. Ich bin JARVIS.');
+$('stop').onclick=()=>{speechSynthesis.cancel();statusEl.textContent='SPRACHAUSGABE GESTOPPT'};
+
+const PERMISSION_HELP='Der Mikrofonzugriff wurde verweigert, Sir. So erlauben Sie ihn:\n1. In Chrome links neben der Adresse auf das Schloss- bzw. Einstellungssymbol tippen → Berechtigungen → Mikrofon → Zulassen.\n2. Falls das nicht hilft: Android-Einstellungen → Apps → Chrome → Berechtigungen → Mikrofon → „Nur während der Nutzung zulassen“.\nDanach die Seite neu laden.';
+
+function stopListening(){listening=false;reactor.classList.remove('listening');$('mic').textContent='🎙 MIKROFON AKTIVIEREN';statusEl.textContent='BEREIT, SIR';if(recognition){try{recognition.stop()}catch(e){}}}
+
+function handleRecError(code){
+ if(code==='no-speech'||code==='aborted')return; // harmlos, Erkennung startet neu
+ if(code==='not-allowed'||code==='service-not-allowed'){stopListening();statusEl.textContent='MIKROFON BLOCKIERT';add(isFile?FILE_HELP:PERMISSION_HELP,'jarvis');return}
+ if(code==='network'){stopListening();statusEl.textContent='KEINE VERBINDUNG ZUR SPRACHERKENNUNG';add('Die Spracherkennung von Chrome benötigt eine Internetverbindung, Sir. Bitte prüfen Sie WLAN oder mobile Daten.','jarvis');return}
+ if(code==='audio-capture'){stopListening();statusEl.textContent='KEIN MIKROFON GEFUNDEN';add('Ich finde kein Mikrofon, Sir. Möglicherweise nutzt gerade eine andere App das Mikrofon (z. B. ein Anruf oder eine Sprachaufnahme).','jarvis');return}
+ statusEl.textContent='MIKROFON: '+String(code).toUpperCase();
+}
+
+const FILE_HELP='Die Seite ist als lokale Datei (file://) geöffnet, Sir. Dafür gibt Chrome das Mikrofon nicht frei. Bitte öffnen Sie JARVIS über eine https://-Adresse oder über http://localhost.';
+
+function startRecognition(SR){
+ recognition=new SR();recognition.lang='de-DE';recognition.continuous=true;recognition.interimResults=false;
+ recognition.onstart=()=>{listening=true;reactor.classList.add('listening');$('mic').textContent='■ ZUHÖREN BEENDEN';statusEl.textContent='ICH HÖRE ZU, SIR – SAGEN SIE „JARVIS …“'};
+ recognition.onresult=e=>{
+  const r=e.results[e.results.length-1];if(!r.isFinal)return;
+  if('speechSynthesis'in window&&speechSynthesis.speaking)return; // eigene Stimme ignorieren
+  const said=r[0].transcript.trim();
+  if(WAKE.test(said)){send(said)}
+  else{statusEl.textContent='GEHÖRT: „'+said+'“ – BITTE ZUERST „JARVIS“ SAGEN'}
+ };
+ recognition.onerror=e=>handleRecError(e.error);
+ recognition.onend=()=>{if(listening){setTimeout(()=>{if(!listening)return;try{recognition.start()}catch(e){stopListening()}},250)}};
+ try{recognition.start()}catch(e){statusEl.textContent='MIKROFON KONNTE NICHT STARTEN'}
+}
+
+$('mic').onclick=async()=>{
+ if(listening){stopListening();return}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){statusEl.textContent='SPRACHERKENNUNG NICHT VERFÜGBAR';add('Die Spracherkennung wird von dieser Chrome-Version oder Geräteeinstellung nicht unterstützt. Bitte nutzen Sie vorerst das Textfeld.','jarvis');return}
+ if(!secureOk){statusEl.textContent='KEINE SICHERE VERBINDUNG';add(FILE_HELP,'jarvis');return}
+ // Zuerst ausdrücklich um Mikrofon-Erlaubnis bitten, damit Chrome den Dialog zeigt
+ if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+  statusEl.textContent='MIKROFON-ERLAUBNIS WIRD ANGEFRAGT …';
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop())}
+  catch(err){
+   if(err&&err.name==='NotFoundError'){handleRecError('audio-capture')}
+   else{statusEl.textContent='MIKROFON BLOCKIERT';add(PERMISSION_HELP,'jarvis')}
+   return
+  }
+ }
+ startRecognition(SR);
+};
+if('speechSynthesis'in window){speechSynthesis.onvoiceschanged=()=>{}}
+</script>
+</body>
+</html>
