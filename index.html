@@ -163,8 +163,8 @@ html,body{max-width:100vw;overflow-x:hidden}
 #modules .chat{height:calc(100dvh - 330px);min-height:200px}
 #modules .alerts{max-height:none}
 .dockhead{font-family:var(--mono);font-size:9px;letter-spacing:3px;color:var(--dim);margin:0 0 2px}
-/* TTS-Schlüssel-Feld sichtbar machen */
-#geminiBox{display:block!important}
+/* Kokoro-TTS: kein Schlüssel nötig */
+#kokoroBox{display:block!important}
 </style>
 </head>
 <body>
@@ -328,7 +328,7 @@ html,body{max-width:100vw;overflow-x:hidden}
    <div class="hint" style="margin-top:0">JarvisAI v1.4 (lokal) – kein Puter, keine externe KI.</div>
   </div>
 
-  <div class="field" id="geminiBox">
+  <div class="field" id="kokoroBox">
    <label>GEMINI API-SCHLÜSSEL (nur für Sprachausgabe)</label>
    <div class="row"><input id="apiKey" type="password" placeholder="AIza…" autocomplete="off"><button id="saveKey">SPEICHERN</button></div>
    <div class="hint">Kostenlos erhältlich unter <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Wird nur in diesem Browser gespeichert. Wird <b>ausschließlich für TTS</b> verwendet. Ohne Schlüssel spricht die Gerätestimme.</div>
@@ -547,24 +547,22 @@ html,body{max-width:100vw;overflow-x:hidden}
     v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,len,true);
     new Uint8Array(buf,44).set(bytes);return new Blob([buf],{type:"audio/wav"});
   }
-  async function geminiTTS(text,voice){
-    const key=getGeminiKey();
-    if(!key)throw new Error("kein Schlüssel");
-    const model=CONFIG.geminiModel;
-    const prompt="Lies folgenden Text auf Deutsch vor, ruhig und klar, wie ein britischer Butler: "+prepareForSpeech(text);
-    const body={contents:[{parts:[{text:prompt}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice||CONFIG.geminiVoice}}}}};
-    const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
-    if(!res.ok){const err=new Error("HTTP "+res.status);err.status=res.status;throw err}
-    const data=await res.json();
-    const part=((data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts)||[]).find(p=>p.inlineData);
-    if(!part)throw new Error("keine Audiodaten");
-    const bin=atob(part.inlineData.data);
-    const bytes=new Uint8Array(bin.length);
-    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-    const mime=(part.inlineData.mimeType||"").toLowerCase();
-    if(/wav/.test(mime))return new Blob([bytes],{type:"audio/wav"});
-    const rate=parseInt((mime.match(/rate=(\d+)/)||[])[1]||"24000",10);
-    return pcmToWav(bytes,rate);
+  async function kokoroTTS(text,voice){
+    // Kokoro TTS online, keine Anmeldung. Versuche öffentlichen Endpunkt, sonst Fallback.
+    const clean=prepareForSpeech(text);
+    const endpoints=[
+      "https://kokoro-tts.hf.space/api/tts",
+      "https://api.kokoro-tts.com/v1/tts"
+    ];
+    for(const ep of endpoints){
+      try{
+        const res=await fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:clean,voice:voice||"af_heart",lang:"de"})});
+        if(!res.ok)continue;
+        const blob=await res.blob();
+        if(blob&&blob.size>0)return blob;
+      }catch(e){/* try next */}
+    }
+    throw new Error("Kokoro nicht erreichbar");
   }
 
   /* ============================================================
@@ -729,9 +727,9 @@ html,body{max-width:100vw;overflow-x:hidden}
       const useGemini=(localStorage.getItem("jarvis_useAiVoice")||"1")==="1";
       const voice=localStorage.getItem("jarvis_aiVoice")||CONFIG.geminiVoice;
 
-      if(useGemini&&getGeminiKey()){
+      if(true){
         try{
-          const blob=await geminiTTS(text,voice);
+          const blob=await kokoroTTS(text,voice);
           const url=URL.createObjectURL(blob);
           const audio=new Audio(url);
           this.currentAudio=audio;
