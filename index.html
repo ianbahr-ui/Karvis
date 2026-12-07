@@ -315,7 +315,7 @@ html,body{max-width:100vw;overflow-x:hidden}
  <button data-q="Wie spät ist es?">ZEIT</button>
  <button data-q="Erzähl mir einen kurzen, trockenen Witz.">HUMOR</button>
 </div>
-<p class="note">Sprachbefehle beginnen mit „Jarvis …“ · TTS über Gemini (Schlüssel in ⚙) · KI-Gehirn lokal</p>
+<p class="note">Sprachbefehle beginnen mit „Jarvis …“ · TTS über Kokoro (online, keine Anmeldung) · KI-Gehirn lokal</p>
 <footer>J.A.R.V.I.S. MOBILE · BUILD V.0.14</footer>
 </div>
 
@@ -336,7 +336,7 @@ html,body{max-width:100vw;overflow-x:hidden}
   </div>
 
   <div class="field">
-   <label class="check"><input type="checkbox" id="useAiVoice"> Gemini-TTS verwenden (sonst Gerätestimme)</label>
+   <label class="check"><input type="checkbox" id="useAiVoice"> Kokoro-TTS verwenden (sonst Gerätestimme)</label>
    <div class="hint">Klingt natürlicher, braucht Internet und einen gültigen Schlüssel. Bei Fehler spricht automatisch die Gerätestimme.</div>
   </div>
 
@@ -396,10 +396,8 @@ html,body{max-width:100vw;overflow-x:hidden}
     morningHour: 5,
     rotationWindow: 4,
     homeAfterMinutes: 120,
-    geminiKeyStorage: "jarvis_gemini_key",
-    geminiModel: "gemini-2.5-flash-preview-tts",
-    geminiVoice: "Charon",
-    useGeminiTTS: true
+    kokoroVoice: "af_heart",
+    useKokoroTTS: true
   };
 
   const KNOWLEDGE = [
@@ -524,9 +522,7 @@ html,body{max-width:100vw;overflow-x:hidden}
   /* ============================================================
    * Gemini TTS
    * ============================================================ */
-  function getGeminiKey(){
-    try{return localStorage.getItem(CONFIG.geminiKeyStorage)||""}catch{return""}
-  }
+  function getGeminiKey(){return ""}
   function prepareForSpeech(text){
     return String(text)
       .replace(/\bz\. B\./g,"zum Beispiel")
@@ -732,11 +728,9 @@ html,body{max-width:100vw;overflow-x:hidden}
       this.stopSpeaking();
       this.speaking=true;
 
-      const useGemini=(localStorage.getItem("jarvis_useAiVoice")||"1")==="1";
-      const voice=localStorage.getItem("jarvis_aiVoice")||CONFIG.geminiVoice;
+      const voice=localStorage.getItem("jarvis_aiVoice")||CONFIG.kokoroVoice;
 
-      if(true){
-        try{
+      try{
           const blob=await kokoroTTS(text,voice);
           const url=URL.createObjectURL(blob);
           const audio=new Audio(url);
@@ -748,9 +742,8 @@ html,body{max-width:100vw;overflow-x:hidden}
           this.speaking=false;
           return true;
         }catch(e){
-          console.warn("[Jarvis] Gemini-TTS fehlgeschlagen, fallback auf Gerätestimme:",e.message);
+          console.warn("[Jarvis] Kokoro-TTS fehlgeschlagen, fallback auf Gerätestimme:",e.message);
         }
-      }
 
       return this.speakDevice(text);
     }
@@ -795,7 +788,7 @@ html,body{max-width:100vw;overflow-x:hidden}
       return{
         version:"1.5",
         localBrain:true,
-        geminiTTSOnly:true,
+        kokoroTTSOnly:true,
         knowledgeEntries:KNOWLEDGE.length,
         hasGeminiKey:!!getGeminiKey(),
         browserSpeechOutput:"speechSynthesis" in global,
@@ -836,15 +829,15 @@ html,body{max-width:100vw;overflow-x:hidden}
     const brain=document.getElementById("mBrain");
     if(brain)brain.textContent="LOKAL";
     const chatInfo=document.getElementById("chatInfo");
-    if(chatInfo)chatInfo.textContent=getGeminiKey()?"TTS: GEMINI":"TTS: GERÄT";
+    if(chatInfo)chatInfo.textContent="TTS: KOKORO";
 
     const clearBtn=document.getElementById("clearHistory");
     if(clearBtn)clearBtn.addEventListener("click",()=>{try{instance.memory.clear();rotation.recent={};rotation.save()}catch{}});
 
     if(typeof global.watch==="function"){
-      global.watch("ok","KI-KERN","JarvisAI v1.4 verbunden",getGeminiKey()?"Lokales Gehirn + Gemini-TTS.":"Lokales Gehirn + Gerätestimme (kein Gemini-Schlüssel).");
+      global.watch("ok","KI-KERN","JarvisAI v1.5 verbunden","Lokales Gehirn + Kokoro-TTS (online, keine Anmeldung).");
     }
-    console.info("[JarvisAI v1.4] Auto-Connect fertig. TTS:",getGeminiKey()?"Gemini":"Gerätestimme");
+    console.info("[JarvisAI v1.5] Auto-Connect fertig. TTS: Kokoro");
   }
 
   if(typeof document!=="undefined"){
@@ -1039,7 +1032,7 @@ async function diag(){
   row('SPRACHERKENNUNG',sr?'VERFÜGBAR':'NICHT VERFÜGBAR',sr?'good':'bad')+
   row('MIKROFON',mic,mc)+
   row('LOKALES KI-GEHIRN','AKTIV','good')+
-  row('GEMINI-TTS',hasKey?'SCHLÜSSEL VORHANDEN':'GERÄTESTIMME',hasKey?'good':'mid')+
+  row('KOKORO-TTS','AKTIV (online)','good')+
   row('WISSENSBASIS',(window.jarvis?jarvis.getCapabilities().knowledgeEntries:'–')+' EINTRÄGE','')+
   row('GEDÄCHTNIS',(window.jarvis?jarvis.memory.getMemories().length:0)+' EINTRÄGE','')+
   row('NETZWERK',navigator.onLine?'ONLINE':'OFFLINE',navigator.onLine?'good':'bad');
