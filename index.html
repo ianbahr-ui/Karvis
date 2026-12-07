@@ -584,6 +584,8 @@ html,body{max-width:100vw;overflow-x:hidden}
       this.registerTool("datum",()=>new Date().toLocaleDateString(this.config.language,{weekday:"long",day:"numeric",month:"long",year:"numeric"}));
       this.registerTool("rechner",expr=>{try{const s=String(expr).replace(/[^0-9+\-*/().,%\s]/g,"");if(!s.trim())throw new Error("leer");const r=Function('"use strict"; return ('+s+")")();return Number.isFinite(r)?String(r):"Kein gültiges Ergebnis."}catch{return "Der Ausdruck konnte nicht berechnet werden."}});
       this.registerTool("zufall",(min,max)=>{const lo=Number(min)||1;const hi=Number(max)||100;return String(Math.floor(Math.random()*(hi-lo+1))+lo)});
+       this.registerTool("bild",async(prompt)=>{const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width=1024&height=1024&nologo=true";const a=document.createElement("a");a.href=url;a.download="bild.png";a.target="_blank";document.body.appendChild(a);a.click();a.remove();return "Bild wird generiert und heruntergeladen: "+url;});
+       this.registerTool("datei",async(name,content)=>{const blob=new Blob([String(content)],{type:"text/plain"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name||"datei.txt";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);return "Datei '"+(name||"datei.txt")+"' wurde erstellt und heruntergeladen."});
     }
     registerTool(n,cb){if(typeof cb!=="function")throw new TypeError("Werkzeug muss eine Funktion sein.");this.tools.set(n,cb)}
     async runTool(n,...a){if(!this.tools.has(n))throw new Error("Unbekanntes Werkzeug: "+n);return await this.tools.get(n)(...a)}
@@ -629,6 +631,9 @@ html,body{max-width:100vw;overflow-x:hidden}
       const forget=text.match(/(?:vergiss|lösche|entferne)\s+(.+)/i);
       if(forget&&!/gedächtnis|löschen\s+alles/i.test(forget[1]))return{type:"forget",key:forget[1].trim()};
       if(/(recherchiere|suche\s+im\s+internet|schlag\s+nach|finde\s+heraus|google)/i.test(t))return{type:"research",query:text};
+      const img=text.match(/(?:bild|image|zeichne|generiere)\s+(.+)/i);if(img)return{type:"image",prompt:img[1].trim()};
+      const fil=text.match(/(?:datei|file)\s+(?:erstellen|schreiben|speichern|machen)\s+(.+?)(?:\s+mit\s+(.+))?$/i);if(fil)return{type:"file",name:fil[1].trim(),content:fil[2]||""};
+      if(/(suche|search)\s+(.+)/i.test(t)&&!/im\s+internet/.test(t)){const m=t.match(/(?:suche|search)\s+(.+)/i);if(m)return{type:"websearch",query:m[1].trim()}}
       const calc=text.match(/(?:rechne|berechne|was\s+ist|wie\s+viel\s+ist)\s+([0-9+\-*/().,%\s]+)/i);
       if(calc)return{type:"calculator",expression:calc[1].trim()};
       const rnd=text.match(/(?:zufallszahl|zufällige\s+zahl|würfel)\s*(?:zwischen\s+(\d+)\s+und\s+(\d+))?/i);
@@ -688,6 +693,9 @@ html,body{max-width:100vw;overflow-x:hidden}
         case "memoryClear":this.memory.clear();rotation.recent={};rotation.save();return "Das lokale Gedächtnis wurde gelöscht, Sir.";
         case "forget":{const c=this.memory.forget(intent.key);return c?"Die passende Information wurde aus meinem Gedächtnis entfernt, Sir.":"Dazu habe ich keine passende gespeicherte Information gefunden, Sir."}
         case "research":{if(!this.researchEnabled)return "Die Internetrecherche ist derzeit deaktiviert, Sir.";return await this.research(input)}
+         case "image":{const r=await this.runTool("bild",intent.prompt);return r+", Sir."}
+         case "file":{const r=await this.runTool("datei",intent.name,intent.content);return r+", Sir."}
+         case "websearch":{const r=await this.runTool("suche",intent.query);return "Suchergebnisse:\n"+r}
         case "calculator":{const r=await this.runTool("rechner",intent.expression);return "Das Ergebnis lautet: "+r+", Sir."}
         case "random":{const r=await this.runTool("zufall",intent.min,intent.max);return "Ihre Zufallszahl lautet: "+r+", Sir."}
         case "knowledge":this.memory.pushContext(input);return this.maybeAddHumor(intent.answer);
@@ -785,7 +793,7 @@ html,body{max-width:100vw;overflow-x:hidden}
 
     getCapabilities(){
       return{
-        version:"1.4",
+        version:"1.5",
         localBrain:true,
         geminiTTSOnly:true,
         knowledgeEntries:KNOWLEDGE.length,
