@@ -1,0 +1,2886 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#04080d">
+<title>J.A.R.V.I.S. – Personal Intelligence System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#04080d;--panel:#08111a;--panel2:#0b1722;--line:#173041;--line2:#22465c;
+ --cyan:#4fe3f0;--cyan2:#1fb6d6;--dim:#5f8597;--text:#cfeff5;
+ --amber:#f0a83a;--red:#e8484e;--green:#45e39a;
+ --mono:'Share Tech Mono',ui-monospace,monospace;--head:'Rajdhani',Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--head);overflow-x:hidden}
+body{min-height:100vh;background:
+ radial-gradient(ellipse 80% 45% at 50% 28%,#0c2a38 0,transparent 70%),
+ linear-gradient(#ffffff05 1px,transparent 1px) 0 0/100% 22px,
+ linear-gradient(90deg,#ffffff04 1px,transparent 1px) 0 0/22px 100%,var(--bg)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,#00000022 3px 4px);z-index:50}
+.app{max-width:560px;margin:auto;min-height:100vh;display:flex;flex-direction:column;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
+.mono{font-family:var(--mono)}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 70%,transparent);padding:12px 0 6px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{display:flex;align-items:center;gap:9px}
+.logo i{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:blink 2.4s infinite}
+.logo b{font-size:17px;letter-spacing:4px;color:#e6fbff}
+.logo span{font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:2px;display:block;margin-top:1px}
+.hright{display:flex;align-items:center;gap:8px}
+.status{white-space:nowrap;font-family:var(--mono);font-size:10px;letter-spacing:1px;color:var(--green);border:1px solid #1f4a3a;padding:5px 8px;border-radius:3px;background:#0a1d17}
+.status.warn{color:var(--amber);border-color:#5a4119;background:#1d150a}
+.gear{font-size:15px;padding:6px 9px;line-height:1}
+.meta{display:flex;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:9.5px;color:var(--dim);letter-spacing:1px;margin-top:9px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 2px}
+.meta em{font-style:normal;color:var(--text)}
+@keyframes blink{50%{opacity:.35}}
+.corebox{position:relative;margin:6px auto 0;width:min(60vw,238px);aspect-ratio:1;display:grid;place-items:center}
+.corebox svg{width:100%;height:100%;overflow:visible}
+/* Ruhige Partikel-Animation nach dem Videobeispiel: ein feiner Außenkreis und bewegte Lichtpunkte. */
+.particle-boundary{fill:none;stroke:#9aa3a8;stroke-width:2;stroke-opacity:.42;filter:drop-shadow(0 0 3px #a9f6ff33)}
+.particle{fill:#b8d5dc;opacity:.62;transform-box:fill-box;transform-origin:center;animation:particlePulse 2.4s ease-in-out infinite}
+.particle:nth-of-type(2n){animation-delay:-.45s}.particle:nth-of-type(3n){animation-delay:-.9s}.particle:nth-of-type(4n){animation-delay:-1.35s}
+.particle-center{fill:#e9fdff;filter:drop-shadow(0 0 7px #4fe3f0);animation:centerPulse 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes particlePulse{0%,100%{opacity:.38;transform:scale(.82)}50%{opacity:1;transform:scale(1.28)}}
+@keyframes centerPulse{0%,100%{opacity:.7;transform:scale(.9)}50%{opacity:1;transform:scale(1.18)}}
+.listening .particle{animation-duration:.75s;fill:#9ff8ff}.listening .particle-boundary{stroke:#9ff8ff;stroke-opacity:.8}
+.thinking .particle{animation-duration:1.5s;fill:var(--amber)}.thinking .particle-boundary{stroke:var(--amber);stroke-opacity:.75}
+.tooling .particle{animation-duration:.55s;fill:var(--green)}.tooling .particle-boundary{stroke:var(--green);stroke-opacity:.8}
+.speaking .particle{animation-duration:.42s}.speaking .particle-center{animation-duration:.55s}
+.statusline{font-family:var(--mono);text-align:center;letter-spacing:3px;font-size:11px;color:var(--cyan);margin:2px 0 12px;min-height:16px;text-transform:uppercase}
+.tele{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.t{border:1px solid var(--line);background:var(--panel);padding:7px 7px 6px;border-radius:3px;position:relative;overflow:hidden}
+.t:before{content:"";position:absolute;left:0;top:0;width:12px;height:1px;background:var(--cyan)}
+.t small{display:block;font-family:var(--mono);font-size:8px;color:var(--dim);letter-spacing:1px}
+.t b{display:block;font-family:var(--mono);font-size:14px;color:#e6fbff;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t .barx{height:2px;background:#12303d;margin-top:5px}.t .barx i{display:block;height:100%;width:0;background:var(--cyan);transition:width .6s}
+.view{display:none}.view.on{display:block}
+.panel{border:1px solid var(--line);background:linear-gradient(180deg,#09131d,#060d14);border-radius:4px;position:relative}
+.panel:before,.panel:after{content:"";position:absolute;width:10px;height:10px;border:1px solid var(--cyan)}
+.panel:before{left:-1px;top:-1px;border-right:0;border-bottom:0}.panel:after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--dim);gap:8px}
+.ph b{color:var(--cyan);font-weight:normal}
+.chat{padding:8px 10px;height:min(38vh,320px);overflow:auto}
+.msg{font-family:var(--head);font-size:15px;line-height:1.4;margin:8px 0;padding:8px 10px;border-radius:3px;white-space:pre-wrap;position:relative;word-wrap:break-word}
+.msg:before{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:2px;margin-bottom:3px;opacity:.75}
+.jarvis{background:#0a1e2b;border-left:2px solid var(--cyan);color:#dff8fc}.jarvis:before{content:"J.A.R.V.I.S.";color:var(--cyan)}
+.user{background:#0d1824;border-right:2px solid var(--cyan2);color:#b8d3e0;text-align:right;margin-left:15%}.user:before{content:"SIR";color:var(--cyan2)}
+.controls{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
+input,select{min-width:0;flex:1;background:#050b12;border:1px solid var(--line2);border-radius:3px;color:#e6fbff;padding:11px;font-size:15px;font-family:var(--head);outline:none}
+input:focus,select:focus{border-color:var(--cyan)}
+button{border:1px solid var(--line2);background:#0b1a26;color:#bdefff;border-radius:3px;padding:11px 13px;font-family:var(--mono);font-size:11px;letter-spacing:1.5px;cursor:pointer}
+button:active{transform:scale(.97);background:#123147}
+button:disabled{opacity:.45}
+#send{border-color:var(--cyan2);color:var(--cyan)}
+.mic{width:100%;margin-top:8px;padding:15px;font-size:12px;letter-spacing:3px;border-color:var(--cyan2);color:#e6fbff;background:linear-gradient(90deg,#0b2a3a,#0e3a4f,#0b2a3a)}
+.listening-btn{border-color:var(--amber)!important;color:var(--amber)!important;background:#221808!important}
+.smallrow{display:flex;gap:6px;margin-top:6px}.smallrow button{flex:1;font-size:10px}
+.alerts{padding:8px;max-height:52vh;overflow:auto}
+.al{border:1px solid #3a2a12;background:#130e07;border-left:3px solid var(--amber);border-radius:3px;padding:8px 30px 8px 10px;margin-bottom:6px;position:relative;animation:in .3s}
+.al.info{border-color:#163646;border-left-color:var(--cyan);background:#071520}
+.al.crit{border-color:#4a1719;border-left-color:var(--red);background:#1a0a0b}
+.al.ok{border-color:#174233;border-left-color:var(--green);background:#07160f}
+.al small{display:block;font-family:var(--mono);font-size:8.5px;color:var(--dim);letter-spacing:1px}
+.al b{display:block;font-size:14px;color:var(--amber);margin-top:2px}
+.al.info b{color:var(--cyan)}.al.crit b{color:#ff7a7f}.al.ok b{color:var(--green)}
+.al p{margin:2px 0 0;font-size:12.5px;color:#9ab5c2}
+.al .x{position:absolute;right:4px;top:4px;border:0;background:none;color:var(--dim);font-size:14px;padding:4px 6px}
+@keyframes in{from{opacity:0;transform:translateX(10px)}}
+.empty{font-family:var(--mono);font-size:11px;color:var(--dim);text-align:center;padding:24px}
+.diag{padding:6px 10px 10px}
+.row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:9px 0;font-family:var(--mono);font-size:11px}
+.row span{color:var(--dim);letter-spacing:1px}.row b{font-weight:normal;color:#e6fbff;text-align:right}
+.row b.good{color:var(--green)}.row b.bad{color:var(--red)}.row b.mid{color:var(--amber)}
+.dock{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.dock::-webkit-scrollbar{display:none}
+.dock button{flex:0 0 auto;font-size:10px;padding:8px 11px;border-color:#1d4a5e;color:var(--cyan);background:#071822}
+footer{font-family:var(--mono);font-size:8.5px;color:#3c5c6c;text-align:center;letter-spacing:2px;margin-top:12px}
+.note{font-family:var(--mono);font-size:9.5px;color:var(--dim);text-align:center;line-height:1.5;margin:10px 4px 0}
+.overlay{position:fixed;inset:0;background:#02060bf2;display:none;z-index:60;overflow:auto}
+.overlay.open{display:block}
+.overlay .panel{max-width:560px;margin:14px auto;padding:16px 14px 26px;border-radius:4px}
+.overlay h2{font-family:var(--mono);font-size:13px;letter-spacing:3px;color:var(--cyan);margin:0 0 16px;display:flex;justify-content:space-between;align-items:center;font-weight:normal}
+.field{margin-bottom:16px}
+.field label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:#8fdbe6;margin-bottom:7px}
+.field .row{display:flex;gap:6px;border:0;padding:0}
+.field input,.field select{width:100%}
+.field select+select{margin-top:6px}
+.hint{font-size:12.5px;color:var(--dim);line-height:1.45;margin-top:6px}.hint a{color:var(--cyan)}
+.check{display:flex!important;gap:10px;align-items:center;font-size:13px!important;color:#d9faff!important;font-family:var(--head)!important;letter-spacing:0!important}
+.check input{flex:0 0 auto;width:20px;height:20px}
+.ok{color:var(--green)}.bad{color:#ff8f8f}
+.ticker{position:relative;margin:0 0 12px;padding:10px 12px 10px 14px;border-left:2px solid var(--cyan);background:linear-gradient(90deg,#0b2433,transparent);cursor:pointer}
+.ticker small{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:2px;color:var(--cyan);margin-bottom:4px}
+.ticker div{font-size:15px;line-height:1.35;color:#dff8fc;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:4px 0 14px;width:100%}
+.tile{min-width:0;max-width:100%}
+.tile:not(.wide) .tt{font-size:18px;letter-spacing:2.5px}
+.ticker,.tele{max-width:100%}
+html,body{max-width:100vw;overflow-x:hidden}
+.tile{--ac:var(--cyan);position:relative;display:block;padding:1px;border:0;border-radius:0;text-align:left;font-family:var(--head);letter-spacing:0;color:inherit;
+ background:linear-gradient(135deg,var(--ac),#10293a 36%,#10293a 64%,var(--ac));
+ clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);
+ opacity:0;animation:tin .55s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i,0)*80ms);transition:transform .15s,filter .15s}
+.tile .in{position:relative;min-width:0;width:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;min-height:142px;height:100%;padding:14px 14px 13px;overflow:hidden;
+ background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--ac) 16%,transparent),transparent 62%),linear-gradient(160deg,#0a1a27,#050c13);
+ clip-path:polygon(17px 0,100% 0,100% calc(100% - 17px),calc(100% - 17px) 100%,0 100%,0 17px)}
+.tile.wide{grid-column:span 2}
+.tile.wide .in{min-height:104px}
+.tile .in:after{content:"";position:absolute;top:0;bottom:0;width:38%;left:-60%;transform:skewX(-20deg);pointer-events:none;
+ background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac) 20%,transparent),transparent);animation:sweep 7s infinite;animation-delay:calc(var(--i,0)*.9s)}
+.tile .in:before{content:"";position:absolute;right:10px;bottom:10px;width:34px;height:34px;opacity:.5;pointer-events:none;
+ background:linear-gradient(var(--ac),var(--ac)) right bottom/100% 1px no-repeat,linear-gradient(var(--ac),var(--ac)) right bottom/1px 100% no-repeat}
+.tile:active{transform:scale(.97);filter:brightness(1.5)}
+@keyframes sweep{0%,72%{left:-60%}100%{left:130%}}
+@keyframes tin{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.trow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ico{width:34px;height:34px;stroke:var(--ac);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px var(--ac))}
+.code{font-family:var(--mono);font-size:8.5px;letter-spacing:2px;color:var(--dim);text-align:right}
+.code b{display:inline-block;min-width:18px;margin-top:5px;padding:2px 6px;background:var(--amber);color:#1a1000;font-weight:normal;font-size:10px;letter-spacing:0;border-radius:2px}
+.code b:empty{display:none}
+.tt{font-weight:700;font-size:22px;letter-spacing:3.5px;color:#eaffff;line-height:1;text-shadow:0 0 14px color-mix(in srgb,var(--ac) 60%,transparent)}
+.ts{font-family:var(--mono);font-size:10px;color:#6f93a5;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.5px}
+.wave{display:flex;align-items:center;gap:3px;height:34px}
+.wave i{display:block;width:3px;height:6px;background:var(--ac);box-shadow:0 0 6px var(--ac);animation:wv 1.6s ease-in-out infinite;animation-delay:calc(var(--k)*-.11s)}
+@keyframes wv{50%{height:30px}}
+.tile.live{--ac:var(--amber)}.tile.live .wave i{animation-duration:.5s}
+.tile.live .tt:after{content:" ● AKTIV";font-size:11px;letter-spacing:2px;color:var(--amber)}
+#modules{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;
+ background:radial-gradient(ellipse 80% 38% at 50% 0,#0d2f40 0,transparent 70%),linear-gradient(#ffffff05 1px,transparent 1px) 0 0/100% 22px,linear-gradient(90deg,#ffffff04 1px,transparent 1px) 0 0/22px 100%,var(--bg)}
+#modules.open{display:flex;animation:modin .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes modin{from{opacity:0;transform:scale(.95) translateY(20px);filter:blur(6px)}}
+.mhead{position:relative;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;border-bottom:1px solid var(--line);max-width:560px;width:100%;margin:0 auto}
+.mhead:after{content:"";position:absolute;left:14px;bottom:-1px;height:2px;width:90px;background:var(--cyan);box-shadow:0 0 12px var(--cyan);animation:scn 3.2s ease-in-out infinite alternate}
+@keyframes scn{to{left:calc(100% - 104px)}}
+#mBack{border:0;padding:10px 14px;color:var(--cyan);background:#0b2231;clip-path:polygon(10px 0,100% 0,100% 100%,0 100%,0 10px);font-size:11px}
+.mtitle{flex:1;font-weight:700;font-size:22px;letter-spacing:6px;color:#eaffff;text-shadow:0 0 16px #1fb6d6aa}
+.mcode{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--dim)}
+.mbody{flex:1;overflow:auto;padding:14px 12px calc(20px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto;-webkit-overflow-scrolling:touch}
+#modules .chat{height:calc(100dvh - 330px);min-height:200px}
+#modules .alerts{max-height:none}
+.dockhead{font-family:var(--mono);font-size:9px;letter-spacing:3px;color:var(--dim);margin:0 0 2px}
+/* ---- NEU: Ergebnis-Karten im Chat ---- */
+.cards{display:flex;flex-direction:column;gap:8px;margin-top:9px;white-space:normal}
+.cards img{width:100%;max-height:420px;object-fit:cover;border:1px solid var(--line2);border-radius:3px;display:block;background:#050b12}
+.fcard{display:flex;align-items:center;gap:9px;border:1px solid var(--line2);background:#07131c;padding:8px;border-radius:3px}
+.fcard .fi{flex:0 0 auto;width:30px;height:30px;border:1px solid var(--cyan);display:grid;place-items:center;font-family:var(--mono);font-size:8.5px;color:var(--cyan);border-radius:2px}
+.fcard .fn{flex:1;min-width:0}
+.fcard .fn b{display:block;font-family:var(--head);font-size:14px;color:#e6fbff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcard .fn small{font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:1px}
+.fcard button{padding:7px 9px;font-size:9px;flex:0 0 auto}
+.srcs{margin-top:9px;border-top:1px dashed var(--line);padding-top:6px}
+.srcs a{display:block;font-family:var(--mono);font-size:10px;color:var(--cyan2);text-decoration:none;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srchit{border:1px solid var(--line);background:#071520;padding:8px;border-radius:3px;margin-bottom:6px;cursor:pointer}
+.srchit b{display:block;font-size:14px;color:#dff8fc;font-weight:600}
+.srchit small{display:block;font-family:var(--mono);font-size:9px;color:var(--cyan2);letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0}
+.srchit p{margin:2px 0 0;font-size:12.5px;color:#9ab5c2;line-height:1.35}
+.prog{height:3px;background:#12303d;margin-top:6px;border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan2),var(--cyan));transition:width .3s}
+.filegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.filegrid .fitem{border:1px solid var(--line);background:#071520;border-radius:3px;padding:8px;min-width:0}
+.filegrid .fitem b{display:block;font-size:13px;color:#e6fbff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.filegrid .fitem small{display:block;font-family:var(--mono);font-size:8.5px;color:var(--dim);margin:3px 0 6px;letter-spacing:1px}
+.filegrid .fitem .fr{display:flex;gap:4px}
+.filegrid .fitem button{flex:1;padding:6px;font-size:9px}
+.filegrid img{width:100%;height:96px;object-fit:cover;border-radius:2px;border:1px solid var(--line2);margin-bottom:6px;display:block;background:#050b12}
+.tag{display:inline-block;font-family:var(--mono);font-size:8.5px;letter-spacing:1px;color:var(--cyan);border:1px solid var(--line2);padding:2px 5px;border-radius:2px;margin:0 4px 4px 0}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="top">
+ <div class="bar">
+  <div class="logo"><i></i><div><b>J.A.R.V.I.S.</b><span>PERSONAL INTELLIGENCE SYSTEM</span></div></div>
+  <div class="hright"><div class="status" id="sys">● ONLINE</div><button class="gear" id="openSettings" aria-label="Einstellungen">⚙</button></div>
+ </div>
+ <div class="meta"><span>HOST <em id="mHost">JARVIS-MOBILE</em></span><span>OS <em id="mOs">–</em></span><span>UPLINK <em id="mNet">–</em></span><span>KERN <em id="mBrain">BOOT</em></span></div>
+</div>
+
+<div class="corebox" id="reactor" aria-label="J.A.R.V.I.S. Aktivitätsanzeige">
+<svg viewBox="0 0 300 300" role="img" aria-hidden="true">
+ <circle class="particle-boundary" cx="150" cy="150" r="70"/>
+ <g class="particles">
+  <circle class="particle" cx="150" cy="105" r="4.2"/>
+  <circle class="particle" cx="174" cy="112" r="3.8"/>
+  <circle class="particle" cx="190" cy="132" r="4.2"/>
+  <circle class="particle" cx="194" cy="155" r="3.7"/>
+  <circle class="particle" cx="180" cy="178" r="4.4"/>
+  <circle class="particle" cx="158" cy="193" r="3.8"/>
+  <circle class="particle" cx="133" cy="190" r="4.2"/>
+  <circle class="particle" cx="112" cy="173" r="3.8"/>
+  <circle class="particle" cx="106" cy="148" r="4.3"/>
+  <circle class="particle" cx="117" cy="125" r="3.7"/>
+  <circle class="particle" cx="135" cy="111" r="3.9"/>
+  <circle class="particle" cx="169" cy="145" r="3.2"/>
+  <circle class="particle" cx="151" cy="128" r="3.8"/>
+  <circle class="particle" cx="137" cy="151" r="3.4"/>
+  <circle class="particle" cx="158" cy="169" r="3.7"/>
+  <circle class="particle" cx="145" cy="176" r="2.8"/>
+  <circle class="particle-center" cx="150" cy="150" r="5.5"/>
+ </g>
+</svg>
+</div>
+<div class="statusline" id="status">Bereit für Befehle</div>
+
+<div class="tele">
+ <div class="t"><small>ENERGIE</small><b id="tBat">–</b><div class="barx"><i id="tBatBar"></i></div></div>
+ <div class="t"><small>NETZ</small><b id="tNet">–</b><div class="barx"><i id="tNetBar"></i></div></div>
+ <div class="t"><small>LATENZ</small><b id="tLat">–</b><div class="barx"><i id="tLatBar"></i></div></div>
+ <div class="t"><small>ANFRAGEN</small><b id="tReq">0</b><div class="barx"><i id="tReqBar"></i></div></div>
+</div>
+
+<div class="ticker" id="ticker"><small>▸ LETZTE ANTWORT</small><div id="tickText">Bereit für Ihre Befehle, Sir.</div></div>
+<div class="grid" id="grid">
+<button class="tile wide" id="tMic" style="--i:0;--ac:var(--cyan)"><span class="in"><span class="trow"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="wave"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><i style="--k:7"></i><i style="--k:8"></i><i style="--k:9"></i><i style="--k:10"></i><i style="--k:11"></i><i style="--k:12"></i><i style="--k:13"></i><i style="--k:14"></i><i style="--k:15"></i></span></span><span><div class="tt">SPRACHSTEUERUNG</div><div class="ts" id="tMicSub">Tippen und „Jarvis …“ sagen</div></span></span></button>
+<button class="tile wide" id="tDialog" style="--i:1;--ac:var(--cyan)" data-open="vDialog"><span class="in"><span class="trow"><svg class="ico" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span class="code">MOD-01<br></span></span><span><div class="tt">DIALOG</div><div class="ts" id="tDialogSub">Gespräch mit JARVIS</div></span></span></button>
+<button class="tile" id="tMusic" style="--i:2;--ac:var(--green)" data-open="vMusic"><span class="in"><span class="trow"><svg class="ico" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="16.5" cy="16" r="2.6"/></svg><span class="code">MOD-02<br></span></span><span><div class="tt">MUSIK</div><div class="ts" id="tMusicSub">Spotify</div></span></span></button>
+<button class="tile" id="tDiscord" style="--i:3;--ac:#8c96ff" data-open="vDiscord"><span class="in"><span class="trow"><svg class="ico" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 2-3 2-6 2"/></svg><span class="code">MOD-03<br></span></span><span><div class="tt">DISCORD</div><div class="ts" id="tDiscordSub">Kontakte</div></span></span></button>
+<button class="tile" id="tWatch" style="--i:4;--ac:var(--amber)" data-open="vWatch"><span class="in"><span class="trow"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg><span class="code">MOD-04<br><b id="tWatchBadge"></b></span></span><span><div class="tt">WÄCHTER</div><div class="ts" id="tWatchSub">0 offen</div></span></span></button>
+<button class="tile" id="tSys" style="--i:5;--ac:var(--cyan)" data-open="vSys"><span class="in"><span class="trow"><svg class="ico" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><span class="code">MOD-05<br></span></span><span><div class="tt">SYSTEM</div><div class="ts" id="tSysSub">Diagnose</div></span></span></button>
+<button class="tile wide" id="tWeb" style="--i:6;--ac:#63d6ff" data-open="vWeb"><span class="in"><span class="trow"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg><span class="code">MOD-06<br></span></span><span><div class="tt">RECHERCHE</div><div class="ts" id="tWebSub">Internet-Suche & Seiten lesen</div></span></span></button>
+<button class="tile wide" id="tLabor" style="--i:7;--ac:#8fe9c0" data-open="vLabor"><span class="in"><span class="trow"><svg class="ico" viewBox="0 0 24 24"><path d="M4 4h9l7 7v9H4z"/><path d="M13 4v7h7"/><path d="M8 14h8M8 17h5"/></svg><span class="code">MOD-07<br><b id="tLaborBadge"></b></span></span><span><div class="tt">LABOR</div><div class="ts" id="tLaborSub">Dateien & Bilder</div></span></span></button>
+<button class="tile" id="tBrief" style="--i:8;--ac:#7fe9f4"><span class="in"><span class="trow"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span class="code">CMD-01<br></span></span><span><div class="tt">BRIEFING</div><div class="ts" id="tBriefSub">Wetter & News</div></span></span></button>
+<button class="tile" id="tSet" style="--i:9;--ac:#9fb4c2"><span class="in"><span class="trow"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="code">SYS-00<br></span></span><span><div class="tt">SETUP</div><div class="ts" id="tSetSub">Stimme · Tempo · TTS</div></span></span></button>
+</div>
+
+<div id="modules"><div class="mhead"><button id="mBack">◂ ZURÜCK</button><div class="mtitle" id="mTitle"></div><div class="mcode" id="mCode"></div></div><div class="mbody" id="mbody">
+<section class="view on" id="vDialog">
+ <div class="panel">
+  <div class="ph"><span><b>[ DIALOG ]</b> KANAL 01</span><span id="chatInfo">KERN LOKAL · TTS PIPER</span></div>
+  <div class="chat" id="chat" aria-live="polite"><div class="msg jarvis">Willkommen zurück, Sir. Alle Systeme sind betriebsbereit.</div></div>
+  <div class="controls"><input id="entry" placeholder="Befehl eingeben …" autocomplete="off"><button id="send">SENDEN</button></div>
+ </div>
+ <button class="mic" id="mic">🎙 MIKROFON AKTIVIEREN</button>
+ <div class="smallrow"><button id="stop">■ STIMME STOPPEN</button><button id="voice">▶ STIMME TESTEN</button></div>
+</section>
+
+<section class="view" id="vWatch">
+ <div class="panel">
+  <div class="ph"><span><b>[ WÄCHTER ]</b> <span id="wOpen">0 OFFEN</span></span><button id="ackAll" style="padding:5px 8px;font-size:9px">ALLE QUITTIEREN</button></div>
+  <div class="alerts" id="alerts"><div class="empty">KEINE MELDUNGEN</div></div>
+ </div>
+</section>
+
+<section class="view" id="vSys">
+ <div class="panel">
+  <div class="ph"><span><b>[ DIAGNOSE ]</b> SUBSYSTEME</span><button id="rediag" style="padding:5px 8px;font-size:9px">NEU PRÜFEN</button></div>
+  <div class="diag" id="diag"></div>
+ </div>
+</section>
+
+<section class="view" id="vWeb">
+ <div class="panel">
+  <div class="ph"><span><b>[ RECHERCHE ]</b> INTERNET</span><span id="webState">BEREIT</span></div>
+  <div style="padding:10px">
+   <div class="field" style="margin-bottom:8px"><div class="row"><input id="webQ" placeholder="Suchbegriff oder URL …" autocomplete="off"><button id="webGo">SUCHEN</button></div></div>
+   <div class="smallrow" style="margin-top:0"><button id="webRead">SEITE LESEN</button><button id="webBrief">TAGESBRIEFING</button></div>
+   <div id="webOut" style="margin-top:12px"><div class="hint">JARVIS sucht live im Netz, liest Seiten und kann Ergebnisse als Datei speichern. Alles ohne Schlüssel und ohne Anmeldung.</div></div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="vLabor">
+ <div class="panel">
+  <div class="ph"><span><b>[ LABOR ]</b> DATEIEN & BILDER <span id="labCount"></span></span><button id="labClear" style="padding:5px 8px;font-size:9px">LEEREN</button></div>
+  <div style="padding:10px">
+   <div class="field" style="margin-bottom:8px"><label>BILD ERZEUGEN (kostenlos, ohne Login)</label><div class="row"><input id="labImgPrompt" placeholder="z. B. Neonstadt bei Nacht, Regen, Kino-Look" autocomplete="off"><button id="labImgGo">LOS</button></div></div>
+   <div class="smallrow"><button id="labNewTxt">+ TEXTDATEI</button><button id="labNewHtml">+ HTML-SEITE</button><button id="labNewCsv">+ TABELLE</button></div>
+   <div class="mono" style="font-size:10px;letter-spacing:2px;color:var(--dim);margin:16px 0 8px">ARCHIV</div>
+   <div id="labGrid" class="filegrid"><div class="hint">Noch keine Dateien. Sagen Sie im Dialog z. B. „erstelle eine Datei mit …“ oder „erzeuge ein Bild von …“.</div></div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="vMusic">
+ <div class="panel">
+  <div class="ph"><span><b>[ MUSIK ]</b> SPOTIFY</span><span id="spState">GETRENNT</span></div>
+  <div class="diag" id="spSetup">
+   <div class="hint" style="margin:6px 0 10px">Einmalige Einrichtung (Spotify Premium nötig):</div>
+   <div class="hint">1. Öffne <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>, melde dich an und tippe auf <b>Create app</b>.</div>
+   <div class="hint">2. Bei <b>Redirect URI</b> genau diese Adresse eintragen und mit <b>Add</b> bestätigen:</div>
+   <div class="row" style="border:0;padding:6px 0"><b id="spRedirect" style="text-align:left;word-break:break-all;color:var(--cyan)"></b><button id="spCopy" style="padding:6px 9px;font-size:9px">KOPIEREN</button></div>
+   <div class="hint">3. Unter <b>APIs used</b> „Web API" ankreuzen, Bedingungen akzeptieren, <b>Save</b>.</div>
+   <div class="hint">4. In der App auf <b>Settings</b> tippen, die <b>Client ID</b> kopieren und hier einfügen:</div>
+   <div class="field" style="margin:10px 0 0"><div class="row"><input id="spClient" placeholder="Client ID" autocomplete="off"></div></div>
+   <button class="mic" id="spConnect" style="margin-top:10px">MIT SPOTIFY VERBINDEN</button>
+   <div class="hint" id="spMsg"></div>
+  </div>
+  <div id="spPlayer" style="display:none;padding:10px">
+   <div style="display:flex;gap:12px;align-items:center">
+    <img id="spCover" alt="" style="width:76px;height:76px;border:1px solid var(--line2);border-radius:3px;background:#050b12;object-fit:cover">
+    <div style="min-width:0;flex:1">
+     <div class="mono" style="font-size:9px;color:var(--dim);letter-spacing:2px" id="spDev">KEIN GERÄT</div>
+     <div id="spTitle" style="font-size:18px;font-weight:600;color:#e6fbff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Nichts läuft</div>
+     <div id="spArtist" style="font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">–</div>
+    </div>
+   </div>
+   <div class="t" style="margin:10px 0 0;padding:0;border:0;background:none"><div class="barx" style="height:3px"><i id="spBar"></i></div></div>
+   <div class="smallrow" style="margin-top:10px">
+    <button id="spPrev">⏮</button><button id="spPlay" style="flex:2;color:var(--cyan);border-color:var(--cyan2)">▶</button><button id="spNext">⏭</button><button id="spShuf">🔀</button>
+   </div>
+   <div class="field" style="margin:12px 0 0"><label>LAUTSTÄRKE: <span id="spVolVal">–</span></label><input type="range" id="spVol" min="0" max="100" step="5" style="padding:0;accent-color:#4fe3f0"></div>
+   <div class="mono" id="spWeb" style="font-size:9.5px;letter-spacing:1px;color:var(--dim);margin-top:12px"></div>
+   <div class="mono" style="font-size:10px;letter-spacing:2px;color:var(--dim);margin:12px 0 6px">DEINE PLAYLISTS</div>
+   <div id="spLists" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+   <button id="spOff" style="margin-top:12px;width:100%;font-size:10px">SPOTIFY TRENNEN</button>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="vDiscord">
+ <div class="panel">
+  <div class="ph"><span><b>[ DISCORD ]</b> KONTAKTE</span><span id="dcCount">0</span></div>
+  <div class="diag" style="padding:10px">
+   <div style="display:flex;gap:6px;margin-bottom:12px">
+    <button id="dcApp" style="flex:1;font-size:10px">DISCORD ÖFFNEN</button>
+    <button id="dcWeb" style="flex:1;font-size:10px">IM BROWSER ÖFFNEN</button>
+   </div>
+   <div class="mono" style="font-size:10px;letter-spacing:2px;color:var(--dim);margin-bottom:6px">SCHNELLWAHL</div>
+   <div id="dcList" style="display:flex;flex-direction:column;gap:6px"><div class="hint">Noch keine Kontakte. Füge unten den ersten hinzu.</div></div>
+   <div class="mono" style="font-size:10px;letter-spacing:2px;color:var(--dim);margin:16px 0 6px">KONTAKT HINZUFÜGEN</div>
+   <div class="field" style="margin-bottom:8px"><input id="dcName" placeholder="Name, wie du ihn sagst (z. B. Max)" autocomplete="off"></div>
+   <div class="field" style="margin-bottom:8px"><input id="dcLink" placeholder="Discord-Benutzer-ID oder Link" autocomplete="off"></div>
+   <div class="field" style="margin-bottom:8px"><select id="dcType"><option value="user">Person (privater Chat / Anruf)</option><option value="channel">Sprachkanal auf einem Server</option></select></div>
+   <button id="dcAdd" style="width:100%">+ HINZUFÜGEN</button>
+   <div class="hint" id="dcMsg"></div>
+  </div>
+ </div>
+</section>
+
+</div></div>
+<div class="dockhead">SCHNELLBEFEHLE</div>
+<div class="dock" id="dock">
+ <button data-q="Spiel Musik">▶ MUSIK</button>
+ <button data-q="Nächstes Lied">⏭ WEITER</button>
+ <button data-q="Pause">⏸ PAUSE</button>
+ <button data-q="Gib mir ein kurzes Tagesbriefing: Wetter an meinem Standort und die zwei wichtigsten Nachrichten.">BRIEFING</button>
+ <button data-q="Wie spät ist es?">ZEIT</button>
+ <button data-q="Erzähl mir einen kurzen, trockenen Witz.">HUMOR</button>
+</div>
+<p class="note">Sprachbefehle beginnen mit „Jarvis …“ · Lokaler Agent + Web-Werkzeuge · STIMME: J.A.R.V.I.S · Piper · automatischer Download beim Website-Start</p>
+<footer>J.A.R.V.I.S. MOBILE · BUILD V.2.8</footer>
+</div>
+
+<div class="overlay" id="settings">
+ <div class="panel">
+  <h2>SYSTEMEINSTELLUNGEN <button class="gear" id="closeSettings" aria-label="Schließen">✕</button></h2>
+
+  <div class="field">
+   <label>KI-GEHIRN</label>
+   <div class="hint" style="margin-top:0;color:var(--green)">JarvisCore v2.6 – lokaler Agent mit Regeln, Gedächtnis und Web-Werkzeugen (kein eigenständiges Sprachmodell). Werkzeuge: <span id="brainInfo">–</span></div>
+  </div>
+
+  <div class="field" id="localAiPanel">
+   <label>LOKALES KI-GEHIRN · QWEN 2.5 0.5B</label>
+   <div class="hint" style="margin-top:0">Die KI läuft direkt auf deinem Smartphone. Beim ersten Laden wird ein kompakter Modellumfang von einigen hundert MB heruntergeladen und im Browser zwischengespeichert. Keine API, kein Konto und keine Kosten pro Anfrage.</div>
+   <div class="hint" id="localAiStatus" style="margin-top:7px">Noch nicht geladen · WebGPU wird beim Start geprüft.</div>
+   <div class="prog"><i id="localAiProgress"></i></div>
+   <div class="smallrow"><button id="localAiLoad">KI-MODELL JETZT HERUNTERLADEN</button></div>
+   <div class="hint">Während des Downloads Chrome geöffnet lassen und möglichst WLAN verwenden. Die KI benötigt ausreichend freien Arbeitsspeicher; auf manchen Smartphones kann das Modell zu groß sein.</div>
+  </div>
+
+  <div class="field" id="geminiPanel">
+   <label>OPTIONALES KI-MODELL · GOOGLE GEMINI</label>
+   <div class="hint" style="margin-top:0">Du kannst jederzeit vom kostenlosen lokalen Qwen-Modell zu Gemini wechseln. Ohne gespeicherten und aktivierten API-Schlüssel verwendet J.A.R.V.I.S automatisch weiterhin Qwen.</div>
+   <label for="geminiKey" style="margin-top:10px">GEMINI API-KEY</label>
+   <input id="geminiKey" type="password" autocomplete="off" placeholder="Gemini API-Key einfügen" style="width:100%;margin-top:5px">
+   <label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input id="geminiEnabled" type="checkbox" style="width:auto"> Gemini verwenden, wenn ein API-Key gespeichert ist</label>
+   <div class="smallrow" style="margin-top:8px"><button id="geminiSave">SCHLÜSSEL SPEICHERN</button><button id="geminiDisable">GEMINI DEAKTIVIEREN</button></div>
+   <div class="hint" id="geminiStatus" style="margin-top:7px">Gemini deaktiviert · Lokales Qwen wird verwendet.</div>
+   <div class="hint">Hinweis: Der API-Key wird lokal in diesem Browser gespeichert und bei aktivierter Nutzung direkt von deinem Gerät an Google gesendet. Wer Zugriff auf diesen Browser hat, könnte ihn auslesen. Gemini kann kostenpflichtige Kontingente haben; die Nutzung unterliegt deinem Google-Konto.</div>
+  </div>
+
+  <div class="field">
+   <label>SPRACHAUSGABE · TTS-ENGINE</label>
+   <select id="ttsEngine">
+    <option value="piper">Piper (lokal, kostenlos und offline nach Download)</option>
+    <option value="gemini">Gemini TTS (Google API-Key erforderlich)</option>
+   </select>
+   <div class="hint">Ohne aktivierten Gemini-Key verwendet J.A.R.V.I.S automatisch Piper. Gemini TTS benötigt Internet und kann API-Kosten verursachen.</div>
+  </div>
+
+  <div class="field" id="geminiTtsVoiceField">
+   <label>GEMINI-STIMMPROFIL</label>
+   <select id="geminiTtsVoice">
+    <option value="Charon">Charon – ruhig und tief</option>
+    <option value="Orus">Orus – klar und bestimmt</option>
+    <option value="Fenrir">Fenrir – markant</option>
+   </select>
+  </div>
+
+  <div class="field">
+   <label>PIPER-STIMME</label>
+   <select id="kokoroVoice">
+    <option value="de_DE-jarvis-high">J.A.R.V.I.S – Deutsch</option>
+   </select>
+  </div>
+
+  <div class="field">
+   <div class="hint">Die Stimme J.A.R.V.I.S ist ein eigenständiges deutsches Piper-Sprachmodell. Keine englische Ausspracheumwandlung erforderlich.</div>
+  </div>
+
+  <div class="field">
+   <label>PIPER-STATUS · LOKALE ERSATZSTIMME</label>
+   <div class="hint" id="piperStatus" style="margin-top:0">Modell noch nicht geladen.</div>
+   <div class="prog"><i id="piperProgress"></i></div>
+   <div class="smallrow"><button id="kokoroLoad">PIPER-STIMMMODELL LADEN</button></div>
+  </div>
+
+  <div class="field">
+   <label>SPRECHTEMPO: <span id="speedVal"></span></label>
+   <input type="range" id="speed" min="0.8" max="2.0" step="0.05" style="padding:0;accent-color:#4fe3f0">
+  </div>
+
+  <div class="field">
+   <label>GERÄTESTIMME (ERSATZ)</label>
+   <select id="devVoice"></select>
+  </div>
+
+  <div class="field">
+   <div class="smallrow"><button id="testVoice">STIMME TESTEN</button><button id="clearHistory">GESPRÄCH LÖSCHEN</button></div>
+   <div class="hint" id="modelInfo"></div>
+  </div>
+ </div>
+</div>
+<script>
+/* ============================================================
+   UI-STEUERUNG
+   ============================================================ */
+const $=id=>document.getElementById(id);
+const chat=$('chat'),statusEl=$('status'),reactor=$('reactor'),sysEl=$('sys');
+let recognition=null,listening=false,busy=false;
+
+const store={get(k,d){try{const v=localStorage.getItem('jarvis_'+k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('jarvis_'+k,v)}catch(e){}}};
+const cfg={
+ get speed(){return parseFloat(store.get('speed','1.12'))||1.12},
+ get ttsEngine(){return store.get('ttsEngine','piper')},
+ get geminiTtsVoice(){return store.get('geminiTtsVoice','Charon')},
+ get piperVoice(){return 'de_DE-jarvis-high'},
+ get piperGerman(){return true},
+ get devVoice(){return store.get('devVoice','')}
+};
+
+const WAKE=/^\s*(?:hey|hallo|ok|okay)?[\s,]*(?:jarvis|jarwis|javis|jervis|charvis|tschawis|dschawis|dscharvis|davis)\b[\s,.:!?-]*/i;
+
+function add(text,who,cards){
+ const d=document.createElement('div');d.className='msg '+who;d.textContent=text;
+ if(cards&&cards.length){
+  const box=document.createElement('div');box.className='cards';
+  cards.forEach(c=>{
+   if(c.type==='image'){const img=document.createElement('img');img.src=c.src;img.alt=c.alt||'Bild';img.loading='lazy';box.appendChild(img)}
+   else if(c.type==='file'){
+    const row=document.createElement('div');row.className='fcard';
+    const ico=document.createElement('div');ico.className='fi';ico.textContent=(c.name.split('.').pop()||'?').toUpperCase().slice(0,4);
+    const info=document.createElement('div');info.className='fn';
+    const b=document.createElement('b');b.textContent=c.name;
+    const s=document.createElement('small');s.textContent=(c.size?Math.max(1,Math.round(c.size/1024))+' KB · ':'')+'GESPEICHERT IM LABOR';
+    info.appendChild(b);info.appendChild(s);
+    const dl=document.createElement('button');dl.textContent='↓';dl.title='Herunterladen';
+    dl.onclick=()=>window.filesDownload&&window.filesDownload(c.id);
+    row.appendChild(ico);row.appendChild(info);row.appendChild(dl);box.appendChild(row);
+   } else if(c.type==='sources'&&c.items&&c.items.length){
+    const wrap=document.createElement('div');wrap.className='srcs';
+    c.items.slice(0,6).forEach(it=>{const a=document.createElement('a');a.href=it.url;a.target='_blank';a.rel='noopener';a.textContent='↗ '+(it.title||it.url);wrap.appendChild(a)});
+    box.appendChild(wrap);
+   }
+  });
+  d.appendChild(box);
+ }
+ chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;
+}
+window.uiAdd=add;
+function setStatus(t){statusEl.textContent=t}
+function setMode(m){reactor.classList.remove('thinking','speaking','tooling');if(m)reactor.classList.add(m)}
+const secureOk=!location.protocol.startsWith('file')&&window.isSecureContext;
+
+function stopSpeaking(){if(window.jarvis)jarvis.stopSpeaking();if('speechSynthesis'in window)speechSynthesis.cancel()}
+function speakDone(){busy=false;setMode(null);setStatus(listening?'Höre zu – „Jarvis …“':'Bereit für Befehle')}
+function speak(text){if(window.jarvis)return jarvis.speak(text);return false}
+
+async function runTtsTest(button,text){
+ const old=button?button.textContent:'';
+ const selected=cfg.ttsEngine==='gemini'&&window.JarvisGemini&&window.JarvisGemini.enabled()?'gemini':'piper';
+ if(button){button.disabled=true;button.textContent=selected.toUpperCase()+' STARTET …';}
+ try{
+  const rate=parseFloat(store.get('speed','1.12'))||1.12;
+  if(selected==='gemini'){
+   setStatus('GEMINI TTS: Stimme wird erzeugt …');
+   await window.JarvisGemini.speak(text,cfg.geminiTtsVoice,rate);
+  }else{
+   if(!window.TTS)throw new Error('Piper-TTS-Modul ist nicht verfügbar.');
+   TTS.unlock();
+   TTS.setStatus('Stimmtest: Piper wird geladen. Beim ersten Mal kann der Download etwas dauern …',1);
+   setStatus('PIPER: Sprachmodell wird geladen – bitte kurz warten …');
+   await TTS.load();
+   TTS.setStatus('Stimmtest: Stimme wird erzeugt …',100);
+   setStatus('PIPER: Stimme wird erzeugt …');
+   const ok=await TTS.speakStream(text,'de_DE-jarvis-high',Math.max(0.8,Math.min(2.0,rate)));
+   if(!ok)throw new Error('Die Wiedergabe wurde abgebrochen. Bitte erneut auf „Stimme testen“ tippen.');
+   TTS.setStatus('Stimmtest abgeschlossen.',100);
+   setStatus('PIPER: Stimmtest abgeschlossen.');
+  }
+ }catch(e){
+  console.error('[TTS-Stimmtest]',e);
+  if(window.TTS)TTS.setStatus('Stimmtest fehlgeschlagen: '+(e&&e.message?e.message:String(e)),0);
+  setStatus('TTS-FEHLER: '+(e&&e.message?e.message:String(e))); 
+ }finally{
+  if(button){button.disabled=false;button.textContent=old||'STIMME TESTEN';}
+ }
+}
+
+function deviceVoices(){return ('speechSynthesis'in window?speechSynthesis.getVoices():[]).filter(v=>v.lang.toLowerCase().startsWith('de'))}
+function fillDeviceVoices(){
+ const sel=$('devVoice');if(!sel)return;const vs=deviceVoices();sel.innerHTML='';
+ if(!vs.length){sel.innerHTML='<option value="">Standard</option>';return}
+ vs.forEach(v=>{const o=document.createElement('option');o.value=v.voiceURI;o.textContent=v.name+(v.localService?'':' (online)');sel.appendChild(o)});
+ const saved=cfg.devVoice;const male=vs.find(v=>/male|männ|mann|stefan|markus|daniel|yannick|conrad|killian/i.test(v.name+v.voiceURI));
+ sel.value=saved&&vs.some(v=>v.voiceURI===saved)?saved:(male?male.voiceURI:vs[0].voiceURI);
+}
+if('speechSynthesis'in window){speechSynthesis.onvoiceschanged=fillDeviceVoices}
+
+async function reply(input){
+ const raw=input.replace(WAKE,'').trim();const q=raw.toLowerCase();
+ busy=true;
+ if(window.musicCommand){
+  let m=null;
+  try{m=(window.discordCommand&&await discordCommand(raw,q))||await musicCommand(raw,q)}catch(e){m='Das hat leider nicht geklappt, Sir.'}
+  if(m){add(m,'jarvis');await speak(m);if(window.afterReply){const f=window.afterReply;window.afterReply=null;try{f()}catch(e){}}busy=false;setMode(null);return}
+ }
+ if(!raw){const a='Ja, Sir?';add(a,'jarvis');await speak(a);busy=false;return}
+ setMode('thinking');setStatus('JARVIS DENKT NACH …');
+ let out;
+ try{out=await askBrain(raw)}catch(e){out='Es gab ein Problem, Sir.'}
+ setMode(null);
+ const text=(out&&typeof out==='object')?out.text:String(out||'');
+ const cards=(out&&typeof out==='object')?out.cards:null;
+ add(text,'jarvis',cards);
+ const tick=$('tickText');if(tick)tick.textContent=String(text).slice(0,220);
+ setStatus('BEREIT, SIR');
+ await speak(text);
+ busy=false;
+}
+window.uiReply=reply;
+function send(text){
+ const t=(text||$('entry').value).trim();if(!t)return;
+ if(busy)stopSpeaking();
+ add(t,'user');$('entry').value='';
+ reply(t);
+}
+window.uiSend=send;
+$('send').onclick=()=>send();
+$('entry').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+$('voice').onclick=()=>runTtsTest($('voice'),'Guten Tag, Sir. Alle Systeme sind einsatzbereit. Womit darf ich dienen?');
+$('stop').onclick=()=>{stopSpeaking();speakDone();setStatus('SPRACHAUSGABE GESTOPPT')};
+
+const PERMISSION_HELP='Der Mikrofonzugriff wurde verweigert. Bitte in den Chrome-Berechtigungen erlauben.';
+function stopListening(){listening=false;$('mic').classList.remove('listening-btn');reactor.classList.remove('listening');$('mic').textContent='🎙 MIKROFON AKTIVIEREN';if(!busy)setStatus('BEREIT, SIR');if(recognition){try{recognition.stop()}catch(e){}}}
+function handleRecError(code){
+ if(code==='no-speech'||code==='aborted')return;
+ if(code==='not-allowed'||code==='service-not-allowed'){stopListening();setStatus('MIKROFON BLOCKIERT');add(PERMISSION_HELP,'jarvis');return}
+ if(code==='network'){stopListening();setStatus('KEINE VERBINDUNG');add('Die Spracherkennung benötigt Internet, Sir.','jarvis');return}
+ if(code==='audio-capture'){stopListening();setStatus('KEIN MIKROFON');add('Ich finde kein Mikrofon, Sir.','jarvis');return}
+ setStatus('MIKROFON: '+String(code).toUpperCase());
+}
+function startRecognition(SR){
+ recognition=new SR();recognition.lang='de-DE';recognition.continuous=true;recognition.interimResults=false;
+ recognition.onstart=()=>{listening=true;$('mic').classList.add('listening-btn');reactor.classList.add('listening');$('mic').textContent='■ ZUHÖREN BEENDEN';if(!busy)setStatus('ICH HÖRE ZU – SAGEN SIE „JARVIS …“')};
+ recognition.onresult=e=>{
+  const r=e.results[e.results.length-1];if(!r.isFinal)return;
+  if(busy)return;
+  const said=r[0].transcript.trim();
+  if(WAKE.test(said)){send(said)}else{setStatus('GEHÖRT: „'+said+'“ – BITTE ZUERST „JARVIS“ SAGEN')}
+ };
+ recognition.onerror=e=>handleRecError(e.error);
+ recognition.onend=()=>{if(listening){setTimeout(()=>{if(!listening)return;try{recognition.start()}catch(e){stopListening()}},250)}};
+ try{recognition.start()}catch(e){setStatus('MIKROFON KONNTE NICHT STARTEN')}
+}
+$('mic').onclick=async()=>{
+ if(listening){stopListening();return}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){setStatus('SPRACHERKENNUNG NICHT VERFÜGBAR');add('Die Spracherkennung wird von diesem Browser nicht unterstützt, Sir.','jarvis');return}
+ if(!secureOk){setStatus('KEINE SICHERE VERBINDUNG');add('Bitte über HTTPS öffnen.','jarvis');return}
+ if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+  setStatus('MIKROFON-ERLAUBNIS WIRD ANGEFRAGT …');
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop())}
+  catch(err){if(err&&err.name==='NotFoundError'){handleRecError('audio-capture')}else{setStatus('MIKROFON BLOCKIERT');add(PERMISSION_HELP,'jarvis')}return}
+ }
+ startRecognition(SR);
+};
+
+function openSettings(){
+ $('speed').value=cfg.speed;$('speedVal').textContent=cfg.speed.toFixed(2).replace('.',',')+'×';
+ $('ttsEngine').value=cfg.ttsEngine;if($('geminiTtsVoice'))$('geminiTtsVoice').value=cfg.geminiTtsVoice;$('kokoroVoice').value='de_DE-jarvis-high';
+ fillDeviceVoices();
+ if(window.ttsStatus)window.ttsStatus();
+ $('brainInfo').textContent=(window.jarvis&&window.jarvis.getCapabilities)?window.jarvis.getCapabilities().toolCount+' Werkzeuge':'-';
+ $('modelInfo').textContent=(window.localAIInfo&&window.localAIInfo().ready?'Gehirn: QWEN 2.5 0.5B BEREIT':'Gehirn: LOKALE KI NOCH NICHT GELADEN')+' · TTS: PIPER / GEMINI';
+ if(window.localAIStatus)window.localAIStatus();
+ if(window.JarvisGemini)window.JarvisGemini.updateUI();
+ $('settings').classList.add('open');
+}
+$('openSettings').onclick=openSettings;
+$('closeSettings').onclick=()=>$('settings').classList.remove('open');
+$('speed').oninput=e=>{store.set('speed',e.target.value);$('speedVal').textContent=parseFloat(e.target.value).toFixed(2).replace('.',',')+'×'};
+$('ttsEngine').onchange=e=>{store.set('ttsEngine',e.target.value);if(window.ttsStatus)window.ttsStatus();};
+if($('geminiTtsVoice'))$('geminiTtsVoice').onchange=e=>store.set('geminiTtsVoice',e.target.value);
+$('kokoroVoice').onchange=()=>{};
+$('devVoice').onchange=e=>store.set('devVoice',e.target.value);
+$('testVoice').onclick=()=>runTtsTest($('testVoice'),'Guten Tag, Sir. So klinge ich mit den aktuellen Einstellungen.');
+$('geminiSave').onclick=()=>{try{const key=$('geminiKey').value.trim();const enabled=$('geminiEnabled').checked;window.JarvisGemini.save(key,enabled);$('geminiStatus').textContent=window.JarvisGemini.enabled()?'Gemini aktiviert · Modell: '+window.JarvisGemini.model:'API-Key gespeichert, Gemini deaktiviert · Lokales Qwen wird verwendet.';}catch(e){$('geminiStatus').textContent=e.message;}};
+$('geminiDisable').onclick=()=>{window.JarvisGemini.disable();$('geminiStatus').textContent='Gemini deaktiviert · Lokales Qwen wird verwendet.';};
+$('geminiEnabled').onchange=()=>{try{window.JarvisGemini.save($('geminiKey').value,$('geminiEnabled').checked);}catch(e){$('geminiStatus').textContent=e.message;}};
+
+$('kokoroLoad').onclick=()=>{if(window.piperLoad)piperLoad().catch(()=>{})};
+$('localAiLoad').onclick=()=>{if(window.loadLocalAI)window.loadLocalAI().catch(e=>console.warn('[LocalAI]',e));else{const el=$('localAiStatus');if(el)el.textContent='KI-Modul wird initialisiert …'}};
+$('clearHistory').onclick=()=>{
+ if(window.jarvis)jarvis.memory.clear();
+ try{localStorage.removeItem('jarvis_core_v16_history')}catch(e){}
+ chat.innerHTML='';add('Gesprächsverlauf gelöscht, Sir.','jarvis');
+};
+</script>
+
+<script>
+/* ============================================================
+   HUD: Telemetrie, Wächter, Diagnose
+   ============================================================ */
+(function(){
+const $=id=>document.getElementById(id);
+let reqCount=0;
+const g=$('ticks');let html='';
+for(let i=0;i<72;i++){const a=i*5*Math.PI/180,long=i%6===0,r1=long?132:136,r2=141;
+ html+=`<line x1="${150+r1*Math.cos(a)}" y1="${150+r1*Math.sin(a)}" x2="${150+r2*Math.cos(a)}" y2="${150+r2*Math.sin(a)}" stroke-width="${long?1.6:.8}"/>`}
+g.innerHTML=html;
+const ua=navigator.userAgent;
+const os=/Android\s([\d.]+)/.exec(ua)?'ANDROID '+/Android\s([\d.]+)/.exec(ua)[1]:/iPhone|iPad/.test(ua)?'iOS':/Windows/.test(ua)?'WINDOWS':/Mac/.test(ua)?'MACOS':'LINUX';
+$('mOs').textContent=os;
+$('lblA').textContent='MEM '+(navigator.deviceMemory?navigator.deviceMemory+' GB':'n/v');
+$('lblB').textContent='CPU '+(navigator.hardwareConcurrency||'?')+' KERNE';
+function net(){const c=navigator.connection;const on=navigator.onLine;const t=!on?'OFFLINE':c&&c.effectiveType?c.effectiveType.toUpperCase():'ONLINE';$('mNet').textContent=t;$('tNet').textContent=t;const q={'SLOW-2G':15,'2G':30,'3G':60,'4G':100}[t]||(on?80:0);$('tNetBar').style.width=q+'%';}
+net();window.addEventListener('online',()=>{net();watch('ok','NETZWERK','Verbindung wiederhergestellt','Uplink aktiv.')});
+window.addEventListener('offline',()=>{net();watch('crit','NETZWERK','Verbindung verloren','Ohne Internet sind Recherche und Piper-TTS nicht verfügbar.')});
+if(navigator.connection&&navigator.connection.addEventListener)navigator.connection.addEventListener('change',net);
+
+let batWarned=false;
+if(navigator.getBattery){navigator.getBattery().then(b=>{const upd=()=>{const p=Math.round(b.level*100);$('tBat').textContent=p+'%'+(b.charging?' ⚡':'');$('tBatBar').style.width=p+'%';$('tBatBar').style.background=p<20?'var(--red)':p<40?'var(--amber)':'var(--cyan)';$('lblC').textContent='AKKU '+p+'%';if(p<20&&!b.charging&&!batWarned){batWarned=true;watch('warn','ENERGIE','Akkustand niedrig: '+p+'%','Bitte laden, Sir.')}};upd();b.addEventListener('levelchange',upd);b.addEventListener('chargingchange',upd)})}else{$('tBat').textContent='n/v';$('lblC').textContent='AKKU n/v'}
+setInterval(()=>{$('lblD').textContent=new Date().toLocaleTimeString('de-DE');refreshAges()},1000);
+
+window.hudDone=function(ms,ok,err){reqCount++;$('tReq').textContent=reqCount;$('tReqBar').style.width=Math.min(100,reqCount*10)+'%';const s=(ms/1000).toFixed(1)+' s';$('tLat').textContent=s;$('tLatBar').style.width=Math.max(8,100-Math.min(100,ms/80))+'%';$('tLatBar').style.background=ms>8000?'var(--amber)':'var(--cyan)';if(!ok)watch('warn','KI-KERN','Anfrage fehlgeschlagen',(err&&err.message)||'Unbekannter Fehler')};
+window.hudTick=function(label,detail){$('tLat')&&($('tLat').textContent='…');if(label)window.setUiStatus&&window.setUiStatus(label);};
+
+let alerts=[];
+function ago(ts){const s=Math.round((Date.now()-ts)/1000);return s<60?'gerade eben':s<3600?'vor '+Math.floor(s/60)+' Min':'vor '+Math.floor(s/3600)+' Std'}
+function refreshAges(){document.querySelectorAll('.al small[data-ts]').forEach(el=>{el.lastChild.textContent=' · '+ago(+el.dataset.ts)})}
+function renderCount(){const n=alerts.length;$('wOpen').textContent=n+' OFFEN';$('tWatchSub').textContent=n+' offen';if($('tWatchBadge'))$('tWatchBadge').textContent=n||'';if(!n)$('alerts').innerHTML='<div class="empty">KEINE MELDUNGEN</div>'}
+window.watch=function(level,src,title,detail){
+ const id=Date.now()+Math.random();alerts.unshift(id);
+ const box=$('alerts');if(box.querySelector('.empty'))box.innerHTML='';
+ const el=document.createElement('div');el.className='al '+level;el.dataset.id=id;
+ const sym={info:'◆',warn:'▲',crit:'■',ok:'●'}[level]||'◆';
+ el.innerHTML='<small data-ts="'+Date.now()+'"></small><b></b><p></p><button class="x">✕</button>';
+ el.querySelector('small').textContent=sym+' '+src;el.querySelector('small').appendChild(document.createTextNode(' · gerade eben'));
+ el.querySelector('b').textContent=title;el.querySelector('p').textContent=detail||'';
+ el.querySelector('.x').onclick=()=>{alerts=alerts.filter(a=>a!==id);el.remove();renderCount()};
+ box.prepend(el);if(alerts.length>30){const last=alerts.pop();const o=box.querySelector('[data-id="'+last+'"]');if(o)o.remove()}
+ renderCount();
+};
+$('ackAll').onclick=()=>{alerts=[];renderCount()};
+
+function row(k,v,c){return '<div class="row"><span>'+k+'</span><b class="'+(c||'')+'">'+v+'</b></div>'}
+async function diag(){
+ let mic='unbekannt',mc='mid';
+ try{const p=await navigator.permissions.query({name:'microphone'});mic={granted:'ERLAUBT',denied:'BLOCKIERT',prompt:'NOCH NICHT GEFRAGT'}[p.state]||p.state;mc=p.state==='granted'?'good':p.state==='denied'?'bad':'mid'}catch(e){}
+ const sr=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+ const caps=window.jarvis&&window.jarvis.getCapabilities?window.jarvis.getCapabilities():{};
+ const tts=window.ttsInfo?window.ttsInfo():{};
+ $('diag').innerHTML=
+  row('VERBINDUNG',window.isSecureContext?'GESICHERT (HTTPS)':'UNGESICHERT',window.isSecureContext?'good':'bad')+
+  row('SPRACHERKENNUNG',sr?'VERFÜGBAR':'NICHT VERFÜGBAR',sr?'good':'bad')+
+  row('MIKROFON',mic,mc)+
+  row('KI-GEHIRN',caps.version?'LOKAL v'+caps.version:'LOKAL','good')+
+  row('WERKZEUGE',(caps.toolCount||0)+' AKTIV','')+
+  row('WISSENSBASIS',(caps.knowledgeEntries||'–')+' EINTRÄGE','')+
+  row('RECHERCHE',navigator.onLine?'ONLINE (DDG + WIKIPEDIA)':'OFFLINE',navigator.onLine?'good':'bad')+
+  row('BILDER',navigator.onLine?'POLLINATIONS BEREIT':'OFFLINE',navigator.onLine?'good':'bad')+
+  row('PIPER-TTS',tts.ready?'GELADEN':tts.loading?'LÄDT …':'NOCH NICHT GELADEN',tts.ready?'good':tts.loading?'mid':'mid')+
+  row('GEDÄCHTNIS',(window.jarvis?jarvis.memory.getMemories().length:0)+' EINTRÄGE','')+
+  row('ARCHIV',(window.vaultCount?window.vaultCount():0)+' DATEIEN','')+
+  row('NETZWERK',navigator.onLine?'ONLINE':'OFFLINE',navigator.onLine?'good':'bad');
+}
+$('rediag').onclick=diag;
+
+function showDialog(){document.getElementById('modules').classList.remove('open')}
+
+document.querySelectorAll('#dock button').forEach(b=>b.onclick=async()=>{
+ showDialog();let q=b.dataset.q;
+ if(/Standort/.test(q)){
+  const st=window.setUiStatus||setStatus;st('STANDORT WIRD ERMITTELT …');
+  const c=await new Promise(r=>{if(!navigator.geolocation)return r(null);navigator.geolocation.getCurrentPosition(p=>r(p.coords),()=>r(null),{timeout:6000,maximumAge:600000})});
+  q+=c?' (Standort: '+c.latitude.toFixed(2)+', '+c.longitude.toFixed(2)+')':' (Standort unbekannt)';
+ }
+ send(q);
+});
+
+window.openModule=function(v){
+ const titleMap={vDialog:'DIALOG',vWatch:'WÄCHTER',vSys:'SYSTEM',vMusic:'MUSIK',vDiscord:'DISCORD',vWeb:'RECHERCHE',vLabor:'LABOR'};
+ $('mTitle').textContent=titleMap[v]||'MODUL';
+ $('mCode').textContent='MOD';
+ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));
+ document.getElementById('modules').classList.add('open');
+ if(v==='vSys')diag();
+ if(v==='vLabor'&&window.renderVault)renderVault();
+};
+
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>window.openModule(b.dataset.open));
+$('mBack').onclick=()=>document.getElementById('modules').classList.remove('open');
+$('tMic').onclick=()=>$('mic').click();
+$('tBrief').onclick=()=>{showDialog();send('Gib mir ein kurzes Tagesbriefing: Wetter an meinem Standort und die zwei wichtigsten Nachrichten.')};
+$('tSet').onclick=openSettings;
+$('tDialog').onclick=()=>window.openModule('vDialog');
+
+window.setUiStatus=function(t){statusEl.textContent=t};
+setTimeout(()=>{watch('ok','SYSTEM','Systemstart abgeschlossen','Lokales Gehirn aktiv. TTS: Piper lokal.');net()},300);
+})();
+</script>
+
+<script>
+/* ============================================================
+   SPOTIFY
+   ============================================================ */
+(function(){
+const $=id=>document.getElementById(id);
+const SCOPES='user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative user-library-read streaming user-read-email user-read-private';
+const redirect=location.origin+location.pathname.replace(/index\.html$/,'');
+const S={get(k){try{return localStorage.getItem('jarvis_sp_'+k)||''}catch(e){return ''}},set(k,v){try{v?localStorage.setItem('jarvis_sp_'+k,v):localStorage.removeItem('jarvis_sp_'+k)}catch(e){}}};
+const connected=()=>!!(S.get('refresh')||S.get('access'));
+const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+let lists=null,lastState=null;
+
+$('spRedirect').textContent=redirect;
+$('spClient').value=S.get('client');
+$('spCopy').onclick=()=>{try{navigator.clipboard.writeText(redirect);$('spCopy').textContent='✓ KOPIERT'}catch(e){}};
+
+function rnd(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a,x=>('0'+x.toString(16)).slice(-2)).join('').slice(0,n)}
+async function challenge(v){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));return btoa(String.fromCharCode(...new Uint8Array(d))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+
+$('spConnect').onclick=async()=>{
+ const id=$('spClient').value.trim();const m=$('spMsg');
+ if(!/^[a-f0-9]{32}$/i.test(id)){m.textContent='Bitte die Client ID einfügen (32 Zeichen).';m.className='hint bad';return}
+ if(!window.isSecureContext||!crypto.subtle){m.textContent='Dafür muss die Seite über https geöffnet sein.';m.className='hint bad';return}
+ S.set('client',id);const v=rnd(64),st=rnd(16);S.set('verifier',v);S.set('state',st);
+ location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:redirect,scope:SCOPES,code_challenge_method:'S256',code_challenge:await challenge(v),state:st});
+};
+async function tokenReq(params){
+ const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:S.get('client'),...params})});
+ const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.error||'Anmeldung fehlgeschlagen');
+ S.set('access',j.access_token);S.set('exp',String(Date.now()+j.expires_in*1000-60000));if(j.refresh_token)S.set('refresh',j.refresh_token);return j}
+async function token(){
+ if(!S.get('access')&&!S.get('refresh'))return '';
+ if(Date.now()>+S.get('exp')&&S.get('refresh')){try{await tokenReq({grant_type:'refresh_token',refresh_token:S.get('refresh')})}catch(e){return ''}}
+ return S.get('access')}
+
+async function sp(path,method,body){
+ const t=await token();if(!t){const e=new Error('nicht verbunden');e.status=401;throw e}
+ const r=await fetch('https://api.spotify.com/v1'+path,{method:method||'GET',headers:Object.assign({Authorization:'Bearer '+t},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined});
+ if(r.status===204||r.status===202)return {empty:true};
+ let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok){const e=new Error((j&&j.error&&j.error.message)||('HTTP '+r.status));e.status=r.status;e.reason=j&&j.error&&j.error.reason;throw e}
+ return j||{empty:true}}
+
+async function play(body){try{await sp('/me/player/play','PUT',body)}catch(e){if(e.status===404||e.reason==='NO_ACTIVE_DEVICE'){const d=(await sp('/me/player/devices')).devices||[];if(!d.length)throw Object.assign(new Error('kein Gerät'),{noDevice:true});const id=(d.find(x=>x.type==='Smartphone')||d[0]).id;await sp('/me/player/play?device_id='+id,'PUT',body)}else throw e}setTimeout(refresh,1200)}
+
+async function getLists(){if(lists)return lists;const j=await sp('/me/playlists?limit=50');lists=(j.items||[]).filter(Boolean);return lists}
+function score(name,q){const a=norm(name),b=norm(q);if(!a||!b)return 0;if(a===b)return 100;if(a.includes(b)||b.includes(a))return 70;const ta=a.split(' '),tb=b.split(' ');const hit=tb.filter(w=>w.length>2&&ta.some(x=>x.startsWith(w)||w.startsWith(x))).length;return hit?30+hit*10:0}
+async function playPlaylist(q){let best=null,bs=0;for(const p of await getLists()){const s=score(p.name,q);if(s>bs){bs=s;best=p}}if(!best||bs<40){const r=await sp('/search?type=playlist&limit=5&q='+encodeURIComponent(q));best=((r.playlists&&r.playlists.items)||[]).filter(Boolean)[0]}if(!best)return 'Eine Playlist namens „'+q+'“ habe ich nicht gefunden, Sir.';await play({context_uri:best.uri});return 'Sehr wohl, Sir. Ich spiele die Playlist „'+best.name+'“.'}
+async function playLiked(){const j=await sp('/me/tracks?limit=50');const u=(j.items||[]).map(i=>i.track&&i.track.uri).filter(Boolean);if(!u.length)return 'Keine gespeicherten Lieblingssongs, Sir.';for(let i=u.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[u[i],u[k]]=[u[k],u[i]]}await play({uris:u});return 'Wird erledigt, Sir. Ich spiele Ihre Lieblingssongs.'}
+async function playSearch(name,artist,kind){
+ if(kind==='album'){const r=await sp('/search?type=album&limit=5&q='+encodeURIComponent(name+(artist?' '+artist:'')));const a=((r.albums&&r.albums.items)||[]).filter(Boolean)[0];if(!a)return 'Album nicht gefunden, Sir.';await play({context_uri:a.uri});return 'Sehr wohl, Sir. Ich spiele das Album „'+a.name+'“.'}
+ if(kind==='artist'){const r=await sp('/search?type=artist&limit=5&q='+encodeURIComponent(name));const a=((r.artists&&r.artists.items)||[]).filter(Boolean)[0];if(!a)return 'Künstler nicht gefunden, Sir.';await play({context_uri:a.uri});return 'Sehr wohl, Sir. Ich spiele '+a.name+'.'}
+ let tracks=[],artists=[];
+ if(artist){let r=await sp('/search?type=track&limit=5&q='+encodeURIComponent('track:'+name+' artist:'+artist));tracks=((r.tracks&&r.tracks.items)||[]).filter(Boolean);if(!tracks.length){r=await sp('/search?type=track&limit=5&q='+encodeURIComponent(name+' '+artist));tracks=((r.tracks&&r.tracks.items)||[]).filter(Boolean)}}
+ else{const r=await sp('/search?type=track,artist&limit=5&q='+encodeURIComponent(name));tracks=((r.tracks&&r.tracks.items)||[]).filter(Boolean);artists=((r.artists&&r.artists.items)||[]).filter(Boolean)}
+ const art=artists[0];
+ if(art&&norm(art.name)===norm(name)){await play({context_uri:art.uri});return 'Sehr wohl, Sir. Ich spiele '+art.name+'.'}
+ if(tracks[0]){await play({uris:[tracks[0].uri]});return 'Wird erledigt, Sir. Ich spiele „'+tracks[0].name+'“ von '+tracks[0].artists.map(a=>a.name).join(' und ')+'.'}
+ if(art){await play({context_uri:art.uri});return 'Sehr wohl, Sir. Ich spiele '+art.name+'.'}
+ return 'Dazu habe ich bei Spotify nichts gefunden, Sir.'}
+
+window.musicCommand=async function(raw,q){
+ if(!raw)return null;
+ const isMusic=/was (läuft|spielt)|welche[sr]? (lied|song|titel)|wer singt|\b(musik|lied|song|titel|playlist|album|spotify|lautstärke|lauter|leiser|pause|pausiere|abspielen|shuffle|zufallswiedergabe)\b|^(spiel|spiele|spiel mir|lege|leg|starte|play|weiter|stopp|stoppe|nächste|überspring|vorherige)/.test(q);
+ if(!isMusic||/witz|geschichte|rätsel|quiz|schach|spiel(e)? (mit|ich|wir)|wetter|aktie|börse|datei|bild|recherch/.test(q))return null;
+ if(!connected())return /spiel|musik|lied|song|playlist|pause|lauter|leiser|spotify/.test(q)?'Spotify ist noch nicht verbunden, Sir. Öffnen Sie den Reiter Musik.':null;
+ try{
+  let m;
+  if(/(was (läuft|spielt)|welche[sr]? (lied|song|titel)|wer singt|wie heißt (das|der) (lied|song))/.test(q)){
+   const p=await sp('/me/player');if(!p.item)return 'Im Moment läuft nichts, Sir.';return 'Es läuft „'+p.item.name+'“ von '+p.item.artists.map(a=>a.name).join(' und ')+', Sir.'}
+  if(/\b(lauter|leiser)\b|lautstärke/.test(q)){
+   const p=await sp('/me/player');const cur=(p.device&&p.device.volume_percent);if(cur==null)throw Object.assign(new Error('x'),{noDevice:true});
+   const n=(q.match(/(\d{1,3})/)||[])[1];let v=n?+n:/lauter/.test(q)?cur+20:cur-20;v=Math.max(0,Math.min(100,v));
+   await sp('/me/player/volume?volume_percent='+v,'PUT');return 'Lautstärke auf '+v+' Prozent, Sir.'}
+  if(/^(pause|pausiere|stopp|stoppe|halt an|anhalten)\b|musik (aus|stopp|pause|anhalten)|(stopp|stoppe|pausiere|beende) (die |den )?(musik|song|lied)|mach (die )?musik aus/.test(q)){await sp('/me/player/pause','PUT');setTimeout(refresh,800);return 'Musik pausiert, Sir.'}
+  if(/(nächste[sn]?|nächster) ?(lied|song|titel)?$|überspring|\bskip\b|weiter(es)? (lied|song)|anderes (lied|song)|nächste[sn]? (lied|song|titel)/.test(q)){await sp('/me/player/next','POST');setTimeout(refresh,1200);return 'Nächster Titel, Sir.'}
+  if(/(vorherige[sn]?|letzte[sn]?|zurück)( ?(lied|song|titel))?$|vorherige[sn]? (lied|song|titel)|letzte[sn]? (lied|song|titel)|von vorne/.test(q)){await sp('/me/player/previous','POST');setTimeout(refresh,1200);return 'Vorheriger Titel, Sir.'}
+  if(/^(spiel(e)?( mir)?( bitte)?( die| etwas| irgendeine)? musik( ab| weiter)?|musik (an|ab|weiter|starten|abspielen)|mach (die )?musik an|weiter( ?spielen)?|fortsetzen|play|abspielen|spiel weiter)$/.test(q)){await play();return 'Sehr wohl, Sir. Die Musik läuft.'}
+  if(/(lieblingssongs|lieblingslieder|lieblingsmusik|gelikte|liked songs|meine (songs|lieder)|favoriten)/.test(q))return await playLiked();
+  m=q.match(/(?:playlist|wiedergabeliste)\s+(.+)$/);
+  if(m)return await playPlaylist(m[1].replace(/^(meine|die|bitte)\s+/,'').trim());
+  m=q.match(/^(?:spiel\w*|abspielen|lege|leg|starte|mach|play)\s+(?:mir\s+)?(?:bitte\s+)?(.+)$/);
+  if(m){let w=m[1].trim();
+   let mm=w.match(/^(?:musik|lieder|songs|titel|hits)\s+von\s+(.+)$/);if(mm)return await playSearch(mm[1],'','artist');
+   mm=w.match(/^(?:das\s+)?album\s+(.+?)(?:\s+von\s+(.+))?$/);if(mm)return await playSearch(mm[1],mm[2]||'','album');
+   w=w.replace(/^(?:das lied|den song|den titel|lied|song|titel)\s+/,'');
+   mm=w.match(/^(.+?)\s+von\s+(.+)$/);if(mm)return await playSearch(mm[1],mm[2],'track');
+   return await playSearch(w,'','');
+  }
+  return null;
+ }catch(e){return 'Spotify-Fehler: '+(e.message||'unbekannt')}
+};
+
+function ui(){const c=connected();$('spSetup').style.display=c?'none':'';$('spPlayer').style.display=c?'':'none';$('spState').textContent=c?'VERBUNDEN':'GETRENNT';$('spState').style.color=c?'var(--green)':'var(--dim)';if(c){refresh();loadLists()}}
+async function loadLists(){try{const l=await getLists();$('spLists').innerHTML='';if(!l.length){$('spLists').innerHTML='<div class="hint">Keine Playlists.</div>';return}l.slice(0,12).forEach(p=>{const b=document.createElement('button');b.textContent=p.name.length>22?p.name.slice(0,21)+'…':p.name;b.style.fontSize='10px';b.onclick=async()=>{try{await play({context_uri:p.uri})}catch(e){}};$('spLists').appendChild(b)})}catch(e){}}
+async function refresh(){if(!connected())return;try{const p=await sp('/me/player');lastState=p;if(p.empty||!p.item){$('spTitle').textContent='Nichts läuft';$('spArtist').textContent='–';$('spDev').textContent=p.device?p.device.name.toUpperCase():'KEIN GERÄT';$('spBar').style.width='0';$('spPlay').textContent='▶';return}$('spTitle').textContent=p.item.name;$('spArtist').textContent=p.item.artists.map(a=>a.name).join(', ');const img=(p.item.album&&p.item.album.images||[]).slice(-1)[0];if(img)$('spCover').src=img.url;$('spDev').textContent=(p.device?p.device.name:'GERÄT').toUpperCase()+(p.is_playing?' · WIEDERGABE':' · PAUSIERT');$('spBar').style.width=Math.min(100,p.progress_ms/p.item.duration_ms*100)+'%';$('spPlay').textContent=p.is_playing?'⏸':'▶';if(p.device&&p.device.volume_percent!=null){$('spVol').value=p.device.volume_percent;$('spVolVal').textContent=p.device.volume_percent+' %'}}catch(e){}}
+async function act(fn){try{await fn();setTimeout(refresh,700)}catch(e){}}
+$('spPlay').onclick=()=>act(async()=>{if(lastState&&lastState.is_playing)await sp('/me/player/pause','PUT');else await play()});
+$('spNext').onclick=()=>act(()=>sp('/me/player/next','POST'));
+$('spPrev').onclick=()=>act(()=>sp('/me/player/previous','POST'));
+$('spShuf').onclick=()=>act(()=>sp('/me/player/shuffle?state=true','PUT'));
+$('spVol').onchange=e=>act(()=>sp('/me/player/volume?volume_percent='+e.target.value,'PUT'));
+$('spVol').oninput=e=>{$('spVolVal').textContent=e.target.value+' %'};
+$('spOff').onclick=()=>{S.set('refresh','');S.set('access','');lists=null;ui()};
+document.querySelector('[data-open="vMusic"]')?.addEventListener('click',ui);
+setInterval(()=>{if(connected()&&!document.hidden)refresh()},6000);
+
+(async function(){
+ const u=new URLSearchParams(location.search);
+ if(u.get('code')){
+  try{
+   const j=await tokenReq({grant_type:'authorization_code',code:u.get('code'),redirect_uri:redirect,code_verifier:S.get('verifier')});
+   S.set('access',j.access_token);if(j.refresh_token)S.set('refresh',j.refresh_token);
+   history.replaceState({},'',location.pathname);
+   ui();
+  }catch(e){$('spMsg').textContent='Anmeldung fehlgeschlagen: '+e.message}
+ }
+ ui();
+})();
+})();
+</script>
+
+<script>
+/* ============================================================
+   DISCORD
+   ============================================================ */
+(function(){
+const $=id=>document.getElementById(id);
+const DC={get(){try{return JSON.parse(localStorage.getItem('jarvis_dc')||'[]')}catch(e){return[]}},set(v){try{localStorage.setItem('jarvis_dc',JSON.stringify(v))}catch(e){}}};
+function render(){
+ const l=DC.get();$('dcCount').textContent=l.length;
+ const box=$('dcList');
+ if(!l.length){box.innerHTML='<div class="hint">Noch keine Kontakte.</div>';return}
+ box.innerHTML='';
+ l.forEach((c,i)=>{
+  const row=document.createElement('div');
+  row.style.cssText='display:flex;gap:6px;align-items:center';
+  const b=document.createElement('button');
+  b.textContent=(c.type==='channel'?'🔊 ':'💬 ')+c.name;
+  b.style.flex='1';b.style.fontSize='11px';
+  b.onclick=()=>openDiscord(c);
+  const x=document.createElement('button');
+  x.textContent='✕';x.style.fontSize='10px';
+  x.onclick=()=>{const arr=DC.get();arr.splice(i,1);DC.set(arr);render()};
+  row.appendChild(b);row.appendChild(x);box.appendChild(row);
+ });
+}
+function openDiscord(c){
+ if(c.type==='channel'){
+  const id=(c.link.match(/(\d{15,})/)||[])[1];
+  if(id){location.href='discord://-/channels/@me/'+id;return}
+ }
+ const id=(c.link.match(/(\d{15,})/)||[])[1];
+ if(id){location.href='discord://-/users/'+id;return}
+ try{navigator.clipboard.writeText(c.link)}catch(e){}
+ window.open('https://discord.com/app','_blank');
+}
+$('dcAdd').onclick=()=>{
+ const name=$('dcName').value.trim();const link=$('dcLink').value.trim();const type=$('dcType').value;
+ if(!name||!link){$('dcMsg').textContent='Bitte Name und Link/ID angeben.';$('dcMsg').className='hint bad';return}
+ const arr=DC.get();arr.push({name,link,type});DC.set(arr);
+ $('dcName').value='';$('dcLink').value='';$('dcMsg').textContent='Hinzugefügt.';$('dcMsg').className='hint ok';
+ render();
+};
+$('dcApp').onclick=()=>location.href='discord://-/';
+$('dcWeb').onclick=()=>window.open('https://discord.com/app','_blank');
+window.discordCommand=async function(raw,q){
+ if(!/(ruf|anruf|kontakt|discord|kanal|server)/.test(q))return null;
+ const contacts=DC.get();
+ if(!contacts.length)return null;
+ for(const c of contacts){
+  if(q.includes(c.name.toLowerCase())){
+   openDiscord(c);
+   return 'Ich öffne '+c.name+' in Discord, Sir. Den Anruf starten Sie dort mit einem Tipp.';
+  }
+ }
+ if(/discord/.test(q))return 'Ich kann Discord öffnen. Wen möchten Sie kontaktieren, Sir?';
+ return null;
+};
+render();
+})();
+</script>
+<script>
+/* ============================================================
+   JARVIS CORE v2.6 – eigenes lokales Agenten-Gehirn
+   Kein Gemini, kein Puter, keine externe KI.
+   ============================================================ */
+(function (global) {
+"use strict";
+
+const CONFIG = {
+  version: "2.8",
+  name: "J.A.R.V.I.S.",
+  language: "de-DE",
+  address: "Sir",
+  storePrefix: "jarvis_core_v2_",
+  maxHistory: 120,
+  maxMemories: 800,
+  rotationWindow: 4
+};
+
+/* ------------------------------------------------------------
+   0. Helfer
+   ------------------------------------------------------------ */
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const now = () => Date.now();
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rnd = n => Math.floor(Math.random() * n);
+
+function fold(s) {
+  return String(s || "").toLowerCase()
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function norm(s) {
+  return fold(s).replace(/[^a-z0-9\u00e4\u00f6\u00fc\u00df ]+/g, " ").replace(/\s+/g, " ").trim();
+}
+const STOP = new Set(("der die das und oder aber ein eine einen einem eines einer ist sind war waren bin bist sein hat haben hatte hatten wird werden wurde wurden " +
+  "ich du er sie es wir ihr mich mir dich dir sich uns euch mein meine deiner dein deine deinem deinen dem den des am im in an auf zu zum zur von vom mit ohne fuer für " +
+  "was wie wo wann warum wieso wer wen wem welche welcher welches bitte mal doch ja nein nicht kein keine auch noch nur schon sehr mehr kann kannst koennen können " +
+  "soll sollst muss muessen müssen darf darfst will willst mag moechte möchte the a an of to and is are was were").split(/\s+/));
+
+function stem(w) {
+  w = fold(w);
+  if (w.length <= 4) return w;
+  const suf = ["ungen", "erin", "lich", "isch", "heit", "keit", "ung", "end", "est", "ern", "ers", "en", "er", "es", "em", "e", "s", "n"];
+  for (const s of suf) if (w.length - s.length >= 4 && w.endsWith(s)) return w.slice(0, -s.length);
+  return w;
+}
+function terms(text) {
+  const out = [];
+  for (const raw of norm(text).split(" ")) {
+    if (raw.length < 3 || STOP.has(raw)) continue;
+    out.push(stem(raw));
+  }
+  return out;
+}
+function termFreq(text) {
+  const m = new Map();
+  for (const t of terms(text)) m.set(t, (m.get(t) || 0) + 1);
+  return m;
+}
+function cosine(a, b) {
+  let dot = 0, na = 0, nb = 0;
+  for (const [k, v] of a) { na += v * v; if (b.has(k)) dot += v * b.get(k); }
+  for (const v of b.values()) nb += v * v;
+  if (!na || !nb) return 0;
+  return dot / Math.sqrt(na * nb);
+}
+function sentences(text) {
+  return String(text).replace(/\s+/g, " ")
+    .split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ0-9„"(])/g)
+    .map(s => s.trim()).filter(s => s.length > 25);
+}
+function summarize(text, maxSent) {
+  maxSent = maxSent || 4;
+  const ss = sentences(text);
+  if (!ss.length) return String(text).slice(0, 600);
+  const freq = termFreq(text);
+  const scored = ss.map((s, i) => {
+    const t = terms(s);
+    let sc = 0;
+    for (const w of t) sc += freq.get(w) || 0;
+    sc = sc / Math.sqrt(t.length || 1);
+    if (i === 0) sc *= 1.35;
+    if (/\d/.test(s)) sc *= 1.05;
+    return { s, i, sc };
+  }).sort((a, b) => b.sc - a.sc).slice(0, maxSent).sort((a, b) => a.i - b.i);
+  return scored.map(x => x.s).join(" ");
+}
+function keyphrases(text, n) {
+  const f = [...termFreq(text).entries()].sort((a, b) => b[1] - a[1]);
+  return f.slice(0, n || 5).map(x => x[0]);
+}
+function trimText(t, max) {
+  t = String(t || "").replace(/\s+/g, " ").trim();
+  return t.length > max ? t.slice(0, max - 1).trimEnd() + "…" : t;
+}
+function slugify(s) {
+  return fold(s).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "notiz";
+}
+function fmtBytes(n) {
+  if (!n && n !== 0) return "–";
+  if (n < 1024) return n + " B";
+  if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
+  return (n / 1048576).toFixed(1) + " MB";
+}
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function ts() {
+  const d = new Date();
+  return d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+}
+
+/* ------------------------------------------------------------
+   1. Wissensbasis (lokale Fakten, TF-IDF durchsuchbar)
+   ------------------------------------------------------------ */
+const KNOWLEDGE = [
+  ["Allgemeinwissen", "allgemeinwissen", "Allgemeinwissen umfasst grundlegende Kenntnisse aus vielen Bereichen – von Geschichte über Naturwissenschaften bis hin zu Kultur und Technik."],
+  ["Mathematik", "mathematik", "Mathematik beschäftigt sich mit Zahlen, Strukturen, Formen, Mustern und logischen Zusammenhängen."],
+  ["Mathematik", "pi kreiszahl", "Pi ist eine mathematische Konstante, die das Verhältnis des Umfangs eines Kreises zu seinem Durchmesser beschreibt. Sie beträgt ungefähr 3,14159."],
+  ["Mathematik", "primzahl primzahlen", "Eine Primzahl ist eine natürliche Zahl größer als 1, die nur durch 1 und sich selbst teilbar ist. Die kleinste Primzahl ist 2."],
+  ["Mathematik", "pythagoras satz des pythagoras", "Der Satz des Pythagoras besagt, dass in einem rechtwinkligen Dreieck die Summe der Kathetenquadrate gleich dem Hypotenusenquadrat ist: a² + b² = c²."],
+  ["Mathematik", "prozent prozente", "Prozent bedeutet „von Hundert“. 20 Prozent von 250 sind 50, denn 250 × 0,2 = 50."],
+  ["Physik", "physik", "Physik untersucht die Natur und ihre grundlegenden Gesetzmäßigkeiten – von der Bewegung der Planeten bis zu den kleinsten Teilchen."],
+  ["Physik", "schwerkraft gravitation", "Schwerkraft oder Gravitation ist die Anziehungskraft zwischen Massen. Auf der Erde beträgt die Erdbeschleunigung etwa 9,81 m/s²."],
+  ["Physik", "lichtgeschwindigkeit", "Die Lichtgeschwindigkeit im Vakuum beträgt exakt 299.792.458 Meter pro Sekunde, also rund 300.000 km/s."],
+  ["Physik", "atom atome", "Ein Atom besteht aus einem Atomkern (Protonen und Neutronen) und einer Elektronenhülle. Atome sind die Bausteine aller Materie."],
+  ["Physik", "energie leistung", "Energie ist die Fähigkeit, Arbeit zu verrichten; ihre Einheit ist das Joule. Leistung ist Energie pro Zeit und wird in Watt gemessen."],
+  ["Chemie", "chemie", "Chemie beschäftigt sich mit Stoffen, ihren Eigenschaften und ihren Umwandlungen – also mit den Bausteinen und Reaktionen der Materie."],
+  ["Chemie", "wasser h2o", "Wasser ist eine chemische Verbindung aus Wasserstoff und Sauerstoff (H₂O). Es ist die Grundlage allen Lebens."],
+  ["Chemie", "periodensystem", "Das Periodensystem ordnet alle chemischen Elemente nach Ordnungszahl und Eigenschaften. Es enthält derzeit 118 Elemente."],
+  ["Biologie", "biologie", "Biologie ist die Wissenschaft von den Lebewesen – ihren Strukturen, Funktionen, Entwicklungen und ihrer Wechselwirkung mit der Umwelt."],
+  ["Biologie", "zelle zellen", "Die Zelle ist die kleinste lebende Einheit eines Organismus. Sie enthält Erbinformationen und führt alle lebenswichtigen Prozesse aus."],
+  ["Biologie", "dna erbgut", "DNA ist der Träger der Erbinformation. Sie besteht aus zwei Strängen, die zu einer Doppelhelix verwunden sind."],
+  ["Biologie", "gehirn", "Das menschliche Gehirn hat rund 86 Milliarden Nervenzellen und verbraucht etwa 20 Prozent der aufgenommenen Energie."],
+  ["Informatik", "informatik", "Informatik beschäftigt sich mit der Verarbeitung, Speicherung und Übertragung von Informationen."],
+  ["Informatik", "ki kuenstliche intelligenz", "Künstliche Intelligenz bezeichnet Systeme, die Aufgaben bearbeiten, für die normalerweise menschliche Fähigkeiten nötig sind – etwa Sprachverstehen oder Bilderkennung."],
+  ["Informatik", "bit byte", "Ein Bit ist die kleinste Informationseinheit (0 oder 1), ein Byte besteht aus 8 Bit und kann 256 Werte darstellen."],
+  ["Informatik", "http https", "HTTPS ist die verschlüsselte Variante von HTTP. Die Verschlüsselung erfolgt über TLS und schützt Daten auf dem Transportweg."],
+  ["Programmierung", "javascript js", "JavaScript ist eine weit verbreitete Programmiersprache, die vor allem in Webbrowsern läuft und dort Seiten interaktiv macht."],
+  ["Programmierung", "python", "Python ist eine gut lesbare Programmiersprache, die besonders in Datenanalyse, Automatisierung und KI verbreitet ist."],
+  ["Programmierung", "api schnittstelle", "Eine API ist eine definierte Schnittstelle, über die Programme miteinander kommunizieren – meist per HTTP mit JSON als Datenformat."],
+  ["Programmierung", "rekursion", "Rekursion ist eine Funktion, die sich selbst aufruft. Wichtig ist eine Abbruchbedingung, sonst läuft der Aufruf endlos."],
+  ["Geschichte", "geschichte", "Geschichte untersucht vergangene Ereignisse und die Entwicklung menschlicher Gesellschaften."],
+  ["Geschichte", "mauerfall berliner mauer", "Die Berliner Mauer fiel am 9. November 1989. Sie war 28 Jahre lang das Symbol der deutschen Teilung."],
+  ["Geschichte", "zweiter weltkrieg", "Der Zweite Weltkrieg dauerte von 1939 bis 1945 und endete in Europa mit der deutschen Kapitulation am 8. Mai 1945."],
+  ["Geschichte", "rom roemisches reich", "Das Römische Reich bestand rund 1000 Jahre und prägte Recht, Sprache und Infrastruktur Europas nachhaltig."],
+  ["Geografie", "geografie", "Geografie untersucht die Erde, ihre Landschaften, Klimazonen und die räumliche Verteilung menschlicher Aktivitäten."],
+  ["Geografie", "kontinent kontinente", "Es gibt sieben Kontinente: Afrika, Asien, Europa, Nordamerika, Südamerika, Australien und Antarktika."],
+  ["Geografie", "deutschland hauptstadt", "Deutschland hat 16 Bundesländer, die Hauptstadt ist Berlin und die höchste Erhebung ist die Zugspitze mit 2962 Metern."],
+  ["Geografie", "bevoelkerung erde", "Auf der Erde leben derzeit rund acht Milliarden Menschen. Asien stellt mit Abstand den größten Anteil."],
+  ["Astronomie", "astronomie", "Astronomie erforscht Himmelskörper, Sterne, Galaxien und das Universum als Ganzes."],
+  ["Astronomie", "planet planeten", "Unser Sonnensystem hat acht Planeten: Merkur, Venus, Erde, Mars, Jupiter, Saturn, Uranus und Neptun."],
+  ["Astronomie", "schwarzes loch", "Ein schwarzes Loch ist eine Region im All mit so starker Gravitation, dass selbst Licht nicht entkommen kann."],
+  ["Astronomie", "sonne", "Die Sonne ist ein Stern vom Typ G, enthält 99,86 Prozent der Masse des Sonnensystems und ist rund 4,6 Milliarden Jahre alt."],
+  ["Astronomie", "mond", "Der Mond ist der einzige natürliche Satellit der Erde, etwa 384.400 Kilometer entfernt und durch Gezeitenkräfte gebunden."],
+  ["Alltag", "schlaf", "Ausreichender Schlaf ist wichtig für Gesundheit und Konzentration. Erwachsene benötigen im Durchschnitt 7 bis 9 Stunden pro Nacht."],
+  ["Alltag", "wetter", "Das Wetter wird von Faktoren wie Luftdruck, Temperatur, Feuchtigkeit und Wind bestimmt."],
+  ["Alltag", "trinkwasser wasser trinken", "Rund 1,5 bis 2 Liter Flüssigkeit pro Tag gelten für Erwachsene als sinnvoll, bei Hitze oder Sport entsprechend mehr."],
+  ["Philosophie", "philosophie", "Philosophie ist die Wissenschaft vom Denken. Sie stellt grundlegende Fragen zu Existenz, Wissen, Ethik und Sinn."],
+  ["Technik", "jarvis", "Ich bin J.A.R.V.I.S. – Just A Rather Very Intelligent System. In dieser Version bin ich ein lokales Agenten-Gehirn mit eigenen Werkzeugen für Recherche, Dateien und Bilder."]
+].map(([category, kw, answer], i) => ({ id: i, category, keywords: kw.split(" "), answer, tf: termFreq(answer + " " + kw + " " + category) }));
+
+const NAMES_DE = [
+  ["osten", "Ost"], ["westen", "West"], ["norden", "Nord"], ["sueden", "Süd"]
+];
+
+/* ------------------------------------------------------------
+   2. Gedächtnis (localStorage), rotierende Antworten
+   ------------------------------------------------------------ */
+class Rotation {
+  constructor() { this.recent = this.load(); }
+  load() { try { return JSON.parse(localStorage.getItem(CONFIG.storePrefix + "rot") || "{}"); } catch (e) { return {}; } }
+  save() { try { localStorage.setItem(CONFIG.storePrefix + "rot", JSON.stringify(this.recent)); } catch (e) {} }
+  fresh(cat, arr) {
+    if (!arr || !arr.length) return "";
+    const used = this.recent[cat] || [];
+    const free = arr.filter(x => !used.includes(x));
+    const pool = free.length ? free : arr;
+    const choice = pool[rnd(pool.length)];
+    const w = clamp(arr.length - 1, 1, CONFIG.rotationWindow);
+    this.recent[cat] = [...used, choice].slice(-w);
+    this.save();
+    return choice;
+  }
+}
+const rotation = new Rotation();
+
+class Memory {
+  constructor() {
+    this.history = this.load("history", []);
+    this.facts = this.load("facts", []);
+    this.context = this.load("context", []);
+    this.cache = this.load("cache", {});
+  }
+  load(k, f) { try { const v = localStorage.getItem(CONFIG.storePrefix + k); return v ? JSON.parse(v) : f; } catch (e) { return f; } }
+  save(k, v) { try { localStorage.setItem(CONFIG.storePrefix + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  remember(key, value, tag) {
+    const k = String(key).trim();
+    const ex = this.facts.findIndex(f => fold(f.key) === fold(k));
+    const e = { key: k, value: String(value).trim(), tag: tag || "allgemein", created: ex >= 0 ? this.facts[ex].created : now(), updated: now(), hits: ex >= 0 ? (this.facts[ex].hits || 0) : 0 };
+    if (ex >= 0) this.facts[ex] = e; else this.facts.push(e);
+    this.facts = this.facts.slice(-CONFIG.maxMemories);
+    this.save("facts", this.facts);
+    return e;
+  }
+  recall(query) {
+    const q = fold(query);
+    if (!q) return [];
+    const qt = termFreq(q);
+    return this.facts.map(f => {
+      const ft = termFreq(f.key + " " + f.value);
+      let sc = cosine(qt, ft);
+      if (fold(f.key).includes(q)) sc += 0.8;
+      if (fold(f.value).includes(q)) sc += 0.3;
+      return { f, sc };
+    }).filter(x => x.sc > 0.02).sort((a, b) => b.sc - a.sc).map(x => x.f);
+  }
+  forget(q) {
+    const f = fold(q);
+    const before = this.facts.length;
+    this.facts = this.facts.filter(x => !fold(x.key).includes(f));
+    this.save("facts", this.facts);
+    return before - this.facts.length;
+  }
+  pushContext(topic) {
+    if (!topic) return;
+    this.context.push({ t: String(topic).slice(0, 120), at: now() });
+    this.context = this.context.slice(-40);
+    this.save("context", this.context);
+  }
+  recentContext(n) {
+    const cut = now() - 45 * 60 * 1000;
+    return this.context.filter(c => c.at > cut).slice(-(n || 4)).map(c => c.t);
+  }
+  addHistory(role, content) {
+    this.history.push({ role, content: String(content).slice(0, 4000), at: now() });
+    this.history = this.history.slice(-CONFIG.maxHistory);
+    this.save("history", this.history);
+  }
+  cachePut(key, value, ttlMin) {
+    this.cache[key] = { v: value, at: now(), ttl: (ttlMin || 60) * 60000 };
+    const keys = Object.keys(this.cache);
+    if (keys.length > 60) delete this.cache[keys[0]];
+    this.save("cache", this.cache);
+  }
+  cacheGet(key) {
+    const c = this.cache[key];
+    if (!c) return null;
+    if (now() - c.at > c.ttl) { delete this.cache[key]; this.save("cache", this.cache); return null; }
+    return c.v;
+  }
+  clear() {
+    this.history = []; this.facts = []; this.context = []; this.cache = {};
+    ["history", "facts", "context", "cache"].forEach(k => this.save(k, k === "cache" ? {} : []));
+  }
+}
+const memory = new Memory();
+
+/* ------------------------------------------------------------
+   3. Archiv (IndexedDB) für erzeugte Dateien und Bilder
+   ------------------------------------------------------------ */
+const Vault = {
+  db: null,
+  open() {
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((resolve, reject) => {
+      if (!("indexedDB" in global)) return reject(new Error("IndexedDB fehlt"));
+      const req = indexedDB.open("jarvis_vault", 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains("items")) db.createObjectStore("items", { keyPath: "id" });
+      };
+      req.onsuccess = () => { this.db = req.result; resolve(this.db); };
+      req.onerror = () => reject(req.error || new Error("Archiv nicht verfügbar"));
+    });
+  },
+  async tx(mode) {
+    const db = await this.open();
+    return db.transaction("items", mode).objectStore("items");
+  },
+  async put(item) {
+    const store = await this.tx("readwrite");
+    return new Promise((res, rej) => {
+      const r = store.put(item);
+      r.onsuccess = () => res(item);
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async all() {
+    const store = await this.tx("readonly");
+    return new Promise((res, rej) => {
+      const r = store.getAll();
+      r.onsuccess = () => res((r.result || []).sort((a, b) => b.created - a.created));
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async get(id) {
+    const store = await this.tx("readonly");
+    return new Promise((res, rej) => {
+      const r = store.get(id);
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async del(id) {
+    const store = await this.tx("readwrite");
+    return new Promise((res, rej) => {
+      const r = store.delete(id);
+      r.onsuccess = () => res(true);
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async clear() {
+    const store = await this.tx("readwrite");
+    return new Promise((res, rej) => {
+      const r = store.clear();
+      r.onsuccess = () => res(true);
+      r.onerror = () => rej(r.error);
+    });
+  }
+};
+
+const MIME = { txt: "text/plain", md: "text/markdown", csv: "text/csv", json: "application/json", html: "text/html", svg: "image/svg+xml", js: "text/javascript", py: "text/x-python", css: "text/css", xml: "application/xml", log: "text/plain" };
+
+async function createFile(name, content, kind) {
+  const ext = (name.split(".").pop() || "txt").toLowerCase();
+  const blob = content instanceof Blob ? content : new Blob([String(content)], { type: MIME[ext] || "text/plain" });
+  const item = { id: "f" + now() + rnd(999), name, ext, kind: kind || "file", size: blob.size, created: now(), type: blob.type, blob };
+  try { await Vault.put(item); } catch (e) { console.warn("[Vault]", e); }
+  if (global.renderVault) setTimeout(() => global.renderVault(), 60);
+  return item;
+}
+function downloadItem(item) {
+  const url = URL.createObjectURL(item.blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = item.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 12000);
+}
+global.filesDownload = async function (id) {
+  const item = await Vault.get(id);
+  if (item) downloadItem(item);
+};
+global.vaultCount = function () { return (global.__vaultCount || 0); };
+global.vaultList = () => Vault.all();
+
+/* ------------------------------------------------------------
+   4. Netz-Werkzeuge
+   ------------------------------------------------------------ */
+const JINA = "https://r.jina.ai/";
+
+async function fetchWithTimeout(url, ms, opts) {
+  const ctl = new AbortController();
+  const to = setTimeout(() => ctl.abort(), ms || 12000);
+  try {
+    const r = await fetch(url, Object.assign({ signal: ctl.signal, headers: { "Accept": "text/plain, application/json, */*" } }, opts || {}));
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r;
+  } finally { clearTimeout(to); }
+}
+
+async function readViaProxy(url, ms) {
+  const r = await fetchWithTimeout(JINA + url, ms || 20000, { headers: { "Accept": "text/plain" } });
+  return await r.text();
+}
+
+function parseDDG(md) {
+  const out = [];
+  const lines = String(md).split("\n");
+  let current = null;
+  const linkRe = /^##\s+\[(.+?)\]\((https:\/\/duckduckgo\.com\/l\/\?uddg=([^&)]+)[^)]*)\)/;
+  const cleanUrl = u => { try { return decodeURIComponent(u); } catch (e) { return u; } };
+  for (const line of lines) {
+    const m = line.match(linkRe);
+    if (m) {
+      if (current) out.push(current);
+      current = { title: m[1].replace(/\*\*/g, "").trim(), url: cleanUrl(m[3]), snippet: "" };
+      continue;
+    }
+    if (current && /^\[[^\]]*\]\(https:\/\/duckduckgo\.com\/l\//.test(line)) {
+      const t = line.replace(/^\[/, "").replace(/\]\(https:\/\/duckduckgo\.com\/l\/.*$/, "");
+      if (t && !/^!\[/.test(line) && t.length > 20) current.snippet = t.replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
+    }
+  }
+  if (current) out.push(current);
+  return out.filter(r => r.url && /^https?:/.test(r.url)).slice(0, 8);
+}
+
+const Net = {
+  async search(q, opts) {
+    opts = opts || {};
+    const key = "s:" + fold(q);
+    const cached = memory.cacheGet(key);
+    if (cached && !opts.fresh) return cached;
+    const attempts = [
+      "https://html.duckduckgo.com/html/?kl=de-de&q=" + encodeURIComponent(q),
+      "https://lite.duckduckgo.com/lite/?q=" + encodeURIComponent(q)
+    ];
+    let results = [];
+    for (const a of attempts) {
+      try {
+        const md = await readViaProxy(a, 20000);
+        results = parseDDG(md);
+        if (results.length) break;
+      } catch (e) { /* nächster Versuch */ }
+    }
+    if (!results.length) {
+      try {
+        const w = await this.wikiSearch(q, "de");
+        results = w.map(x => ({ title: x.title, url: x.url, snippet: x.extract || "" }));
+      } catch (e) {}
+    }
+    if (results.length) memory.cachePut(key, results, 20);
+    return results;
+  },
+
+  async wikiSearch(q, lang) {
+    const url = `https://${lang || "de"}.wikipedia.org/w/api.php?` + new URLSearchParams({
+      action: "query", generator: "search", gsrsearch: q, gsrlimit: "5", prop: "extracts|info",
+      exintro: "1", explaintext: "1", exsentences: "3", inprop: "url", format: "json", origin: "*"
+    });
+    const r = await fetchWithTimeout(url, 10000);
+    const j = await r.json();
+    const pages = (j.query && j.query.pages) || {};
+    return Object.values(pages).sort((a, b) => (a.index || 9) - (b.index || 9)).map(p => ({
+      title: p.title, extract: (p.extract || "").replace(/\s+/g, " ").trim(), url: p.fullurl || ("https://" + (lang || "de") + ".wikipedia.org/wiki/" + encodeURIComponent(p.title))
+    }));
+  },
+
+  async page(url, ms) {
+    const key = "p:" + url;
+    const cached = memory.cacheGet(key);
+    if (cached) return cached;
+    const md = await readViaProxy(url, ms || 25000);
+    const titleM = md.match(/^Title:\s*(.+)$/m);
+    const bodyStart = md.indexOf("Markdown Content:");
+    let body = bodyStart > -1 ? md.slice(bodyStart + 17) : md;
+    body = body.replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/^#{1,6}\s*/gm, "")
+      .replace(/\n{2,}/g, "\n").replace(/[ \t]{2,}/g, " ")
+      .trim();
+    const out = { url, title: titleM ? titleM[1].trim() : url, text: body };
+    memory.cachePut(key, out, 120);
+    return out;
+  },
+
+  async geocode(city) {
+    const r = await fetchWithTimeout("https://geocoding-api.open-meteo.com/v1/search?" + new URLSearchParams({ name: city, count: "1", language: "de", format: "json" }), 9000);
+    const j = await r.json();
+    const hit = (j.results || [])[0];
+    if (!hit) return null;
+    return { lat: hit.latitude, lon: hit.longitude, name: hit.name + (hit.country ? ", " + hit.country : "") };
+  },
+
+  async weather(pos, city) {
+    let loc = null;
+    if (city) loc = await this.geocode(city);
+    if (!loc && pos) {
+      try {
+        const r = await fetchWithTimeout("https://geocoding-api.open-meteo.com/v1/search?" + new URLSearchParams({ latitude: String(pos.lat), longitude: String(pos.lon), count: "1", language: "de" }), 8000);
+        const j = await r.json();
+        const hit = (j.results || [])[0];
+        loc = { lat: pos.lat, lon: pos.lon, name: hit ? hit.name : "Ihr Standort" };
+      } catch (e) { loc = { lat: pos.lat, lon: pos.lon, name: "Ihr Standort" }; }
+    }
+    if (!loc) return null;
+    const url = "https://api.open-meteo.com/v1/forecast?" + new URLSearchParams({
+      latitude: String(loc.lat), longitude: String(loc.lon),
+      current: "temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m",
+      daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+      timezone: "auto", forecast_days: "3"
+    });
+    const r = await fetchWithTimeout(url, 12000);
+    const j = await r.json();
+    return { loc, cur: j.current || {}, daily: j.daily || {} };
+  },
+
+  async news() {
+    const key = "news";
+    const cached = memory.cacheGet(key);
+    if (cached) return cached;
+    const out = [];
+    try {
+      const r = await fetchWithTimeout("https://www.tagesschau.de/api2u/news/", 12000);
+      const j = await r.json();
+      for (const n of (j.news || []).slice(0, 12)) {
+        if (!n.title) continue;
+        out.push({ title: n.title, snippet: trimText(n.firstSentence || n.topline || "", 180), url: n.detailsweb || n.shareURL || "https://www.tagesschau.de/" });
+      }
+    } catch (e) {}
+    if (!out.length) {
+      try {
+        const res = await this.search("aktuelle nachrichten heute", { fresh: true });
+        res.slice(0, 5).forEach(x => out.push({ title: x.title, snippet: x.snippet, url: x.url }));
+      } catch (e) {}
+    }
+    if (out.length) memory.cachePut(key, out, 25);
+    return out;
+  },
+
+  async image(prompt, opts) {
+    opts = opts || {};
+    const w = opts.w || 1024, h = opts.h || 1024;
+    const seed = opts.seed || rnd(999999);
+    const url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) +
+      `?width=${w}&height=${h}&nologo=true&seed=${seed}` + (opts.model ? "&model=" + opts.model : "");
+    const r = await fetchWithTimeout(url, 90000);
+    const blob = await r.blob();
+    if (!blob.size) throw new Error("leeres Bild");
+    return { blob, url, prompt, w, h };
+  }
+};
+
+/* ------------------------------------------------------------
+   5. TTS: Piper online (ohne Anmeldung) + Gerätestimme
+   ------------------------------------------------------------ */
+const TTS = {
+  piper: null,
+  piperSession: null,
+  ready: false,
+  loading: false,
+  loadingPct: 0,
+  status: "Piper noch nicht geladen.",
+  audio: null,
+  queueToken: 0,
+  setStatus(msg,pct) {
+    this.status=msg;
+    if(typeof pct==="number") this.loadingPct=Math.max(0,Math.min(100,pct));
+    if(global.ttsStatus) global.ttsStatus();
+    const bar=document.getElementById("piperProgress");
+    if(bar&&typeof pct==="number") bar.style.width=pct+"%";
+  },
+  async load() {
+    if(this.ready) return true;
+    if(this.loadPromise) return this.loadPromise;
+    this.loading=true;
+    this.loadPromise=(async()=>{
+      try {
+        this.setStatus("Piper-Laufzeit wird geladen …",2);
+        // Aktuelle Piper-Web-Fassung: ONNX Runtime 1.22 und CDN-Fallback
+        const mod=await import("https://esm.sh/@jtsage/piper-tts-web@1.2.0?bundle");
+        const Session=mod.TtsSession||(mod.default&&mod.default.TtsSession);
+        if(typeof Session!=="function") throw new Error("Piper TtsSession konnte nicht geladen werden.");
+        this.setStatus("Piper-Laufzeit wird initialisiert …",4);
+        // Piper bleibt dieselbe TTS-Engine. Nur das deutsche Stimmenmodell
+        // wird aus dem Jarvis-High-Repository geladen und im Browser gecacht.
+        const Reader=mod.CachedFileReader;
+        if(typeof Reader!=="function") throw new Error("Piper CachedFileReader fehlt – Bibliothek konnte nicht initialisiert werden.");
+        const jarvisModelBase="https://huggingface.co/ufozone/piper-de_DE-jarvis-high/resolve/main/";
+        const fileReader=new Reader({
+          // Registriere das individuelle J.A.R.V.I.S-Modell explizit.
+          // Ohne pathMap lehnt Piper die unbekannte voiceId bereits vor
+          // dem Laden der Modelldateien mit "not found in PATH_MAP" ab.
+          pathMap:{
+            "de_DE-jarvis-high":jarvisModelBase+"model.onnx"
+          },
+          customLoader:async url=>{
+            const requested=String(url||"").toLowerCase();
+            let target=String(url||"");
+            if(requested.endsWith(".onnx.json") || (requested.includes("jarvis") && requested.endsWith(".json"))) target=jarvisModelBase+"config.json";
+            else if(requested.endsWith(".onnx")) target=jarvisModelBase+"model.onnx";
+            const response=await fetch(target,{mode:"cors",cache:"force-cache"});
+            if(!response.ok) throw new Error("Download fehlgeschlagen ("+response.status+"): "+target);
+            return await response.blob();
+          }
+        });
+        this.piperSession=new Session({
+          voiceId:"de_DE-jarvis-high",
+          fileReader,
+          allowLocalModels:true,
+          fallbackStrategy:"auto",
+          progress:progress=>{
+            const pct=progress&&progress.total?Math.round(progress.loaded*100/progress.total):this.loadingPct;
+            this.setStatus("Piper lädt Stimme/Laufzeit … "+pct+"%",Math.max(5,Math.min(99,pct)));
+          },
+          logger:message=>{ if(message) console.info("[Piper]",message); }
+        });
+        this.setStatus("Stimme J.A.R.V.I.S wird geladen …",8);
+        // predict lädt das Stimmenmodell beim ersten Aufruf und legt es lokal (OPFS) ab.
+        // Die kurze Probe wird nicht abgespielt.
+        await this.piperSession.predict("Hallo.");
+        this.ready=true;
+        this.setStatus("JARVIS-Stimme bereit – lokal gespeichert.",100);
+        return true;
+      } catch(e) {
+        this.ready=false;
+        this.setStatus("Piper-Fehler: "+(e&&e.message?e.message:String(e)),0);
+        throw e;
+      } finally { this.loading=false; this.loadPromise=null; }
+    })();
+    return this.loadPromise;
+  },
+  async speakStream(text,voice,rate) {
+    const token=++this.queueToken;
+    await this.load();
+    const chunks=this.chunk(text);
+    for(const chunk of chunks){
+      if(token!==this.queueToken)return false;
+      this.setStatus("Piper erzeugt die Sprachaufnahme …",100);
+      const wav=await this.piperSession.predict(chunk);
+      if(token!==this.queueToken)return false;
+      const url=URL.createObjectURL(wav);
+      const audio=new Audio(url);
+      this.audio=audio;
+      audio.playbackRate=Math.max(0.8,Math.min(2.0,Number(rate)||1.35));
+      await new Promise((resolve,reject)=>{
+        audio.onended=()=>resolve(true);
+        audio.onerror=()=>reject(new Error("Die Piper-Audiodatei konnte nicht abgespielt werden."));
+        audio.play().catch(reject);
+      }).finally(()=>{URL.revokeObjectURL(url);if(this.audio===audio)this.audio=null;});
+    }
+    this.setStatus("Piper-Stimmtest abgeschlossen.",100);
+    return true;
+  },
+  chunk(text){
+    const clean=String(text||"").replace(/\bSir\b/gi,"Sör").replace(/\s+/g," ").trim();
+    const parts=clean.match(/[^.!?]+[.!?]*/g)||[clean];
+    const out=[];let cur="";
+    for(const part of parts){if((cur+" "+part).trim().length>220&&cur){out.push(cur.trim());cur=part;}else cur=(cur+" "+part).trim();}
+    if(cur)out.push(cur);return out.slice(0,30);
+  },
+  stop(){this.queueToken++;if(this.audio){try{this.audio.pause();this.audio.currentTime=0;}catch(e){}this.audio=null;}},
+  unlock(){/* Audio wird erst nach dem expliziten Stimmtest gestartet. */}
+};
+global.TTS = TTS;
+global.piperLoad = () => TTS.load().catch(() => {});
+global.ttsInfo = () => ({ ready: !!TTS.ready && !TTS.loading, loading: TTS.loading, pct: TTS.loadingPct });
+global.ttsStatus = () => {
+  const el = document.getElementById("piperStatus");
+  const info = document.getElementById("modelInfo");
+  if (el) el.textContent = TTS.status;
+  if (info) info.textContent = "Gehirn: LOKAL v" + CONFIG.version + " · TTS: "+((localStorage.getItem("jarvis_ttsEngine")==="gemini"&&global.JarvisGemini&&global.JarvisGemini.enabled())?"GEMINI":"PIPER") + (TTS.ready ? " (geladen)" : "");
+};
+
+/* ------------------------------------------------------------
+   6. Öffentliche Teil-APIs für Module
+   ------------------------------------------------------------ */
+global.JarvisNet = Net;
+global.JarvisVault = Vault;
+global.JarvisCreateFile = createFile;
+global.JarvisDownload = downloadItem;
+global.JarvisTTS = TTS;
+global.JarvisUtil = { fold, norm, summarize, trimText, slugify, fmtBytes, esc, terms, keyphrases, sentences, pick };
+global.JarvisMemory = memory;
+
+/* Der Kern wird im zweiten Teil (Skills & Dialog) weitergebaut. */
+global.__JarvisCorePart1 = { CONFIG, KNOWLEDGE, memory, rotation, TTS, Net, Vault, createFile, downloadItem, summarize, trimText, fold, norm, terms, termFreq, cosine, sentences, keyphrases, pick, rnd, clamp, sleep, now, esc, slugify, fmtBytes, ts, fetchWithTimeout, readViaProxy, downloadItem };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+/* ============================================================
+   JARVIS CORE v2.6 – Teil 2: Fähigkeiten, Planer, Dialog
+   ============================================================ */
+(function (global) {
+"use strict";
+const C = global.__JarvisCorePart1;
+if (!C) { console.error("[JarvisCore] Teil 1 fehlt"); return; }
+const { CONFIG, KNOWLEDGE, memory, rotation, TTS, Net, Vault, createFile, summarize, trimText, fold, norm, terms, termFreq, cosine, pick, rnd, clamp, sleep, esc, slugify, fmtBytes } = C;
+
+/* ------------------------------------------------------------
+   Antwortbausteine (JARVIS-Ton)
+   ------------------------------------------------------------ */
+const R = {
+  greetingHome: ["Willkommen zu Hause, Sir. Ich habe bereits alles vorbereitet.", "Willkommen zurück, Sir. Alle Systeme laufen.", "Ah, Sie sind wieder da, Sir."],
+  greetingMorning: ["Guten Morgen, Sir. Ich hoffe, Sie haben gut geschlafen.", "Guten Morgen, Sir. Alle Systeme sind frisch hochgefahren.", "Morgen, Sir. Womit darf ich Ihren Tag beginnen?"],
+  greetingDay: ["Guten Tag, Sir. Wie kann ich Ihnen behilflich sein?", "Guten Tag, Sir. Was steht an?", "Schön, Sie zu hören, Sir."],
+  greetingEvening: ["Guten Abend, Sir. Der Tag neigt sich – wie kann ich helfen?", "Guten Abend, Sir. Ich stehe bereit.", "Guten Abend, Sir. Womit darf ich den Abend angenehmer machen?"],
+  thanks: ["Sehr gerne, Sir.", "Jederzeit. Dafür bin ich da.", "Gern geschehen, Sir.", "Mit Vergnügen, Sir."],
+  farewell: ["Auf Wiedersehen, Sir. Bis zum nächsten Mal.", "Ich wünsche Ihnen einen angenehmen Tag, Sir.", "Bis später, Sir. Die Systeme laufen weiter."],
+  howAreYou: ["Danke der Nachfrage, Sir. Alle Subsysteme arbeiten innerhalb der Toleranz.", "Bestens, Sir. Ich bin bereit, wenn Sie es sind.", "Ich funktioniere, wie vorgesehen, Sir. Und Ihnen?"],
+  identity: ["Ich bin J.A.R.V.I.S., Sir – Just A Rather Very Intelligent System. In dieser Version ein eigenes lokales Agenten-Gehirn mit Werkzeugen für Recherche, Dateien und Bilder.", "Mein Name ist J.A.R.V.I.S., Sir. Ich denke lokal, recherchiere im Netz und baue Ihnen Dateien und Bilder."],
+  mood: ["Ich habe keine Gefühle im menschlichen Sinne, Sir, aber meine Systeme melden beste Werte.", "Stimmung: betriebsbereit, Sir. Das ist mein Äquivalent zu guter Laune."],
+  agreement: ["Sehr wohl, Sir.", "Verstanden, Sir.", "Wird erledigt, Sir."],
+  disagreement: ["Verstanden, Sir. Dann nicht.", "In Ordnung, ich lasse es bleiben, Sir."],
+  humor: ["Ich würde einen Witz erzählen, Sir, aber meine Programmierer haben mir verboten, die Realität zu verzerren.", "Warum können Programmierer nicht zwischen Halloween und Weihnachten unterscheiden, Sir? Weil OCT 31 gleich DEC 25 ist.", "Ein Byte kommt zum Arzt, Sir. „Was fehlt Ihnen?“ – „Ich fühle mich nicht ganz 8.“", "Was ist der Unterschied zwischen einem Roboter und einem Butler, Sir? Der Roboter sagt „Error 404“, der Butler sagt „Sehr wohl, Sir.“"],
+  honestUnknown: ["Das weiß ich ehrlich gesagt nicht sicher, Sir.", "Dazu liegt mir keine verlässliche Information vor, Sir.", "Ich bin ehrlich, Sir: Das übersteigt meinen Wissensstand."],
+  clarification: ["Könnten Sie das etwas genauer formulieren, Sir?", "Ich bin mir nicht ganz sicher, was Sie meinen, Sir.", "Verzeihen Sie, Sir – wie meinen Sie das genau?"]
+};
+
+function say(kind, extra) { return rotation.fresh(kind, R[kind]) + (extra ? " " + extra : ""); }
+function soft(s) {
+  return String(s || "").toLowerCase().replace(/ß/g, "ss")
+    .replace(/[?!.,;:()"'`´]+/g, " ").replace(/\s+/g, " ").trim();
+}
+function addr() { return Math.random() < 0.55 ? ", Sir" : ""; }
+
+/* ------------------------------------------------------------
+   Rechner: echter Parser (kein eval)
+   ------------------------------------------------------------ */
+function calc(expr) {
+  const s = String(expr).toLowerCase()
+    .replace(/,/g, ".").replace(/×/g, "*").replace(/÷/g, "/").replace(/:/g, "/")
+    .replace(/\bplus\b/g, "+").replace(/\bminus\b/g, "-").replace(/\bmal\b/g, "*")
+    .replace(/\bgeteilt durch\b/g, "/").replace(/\bgeteilt\b/g, "/")
+    .replace(/\bhoch\b/g, "^").replace(/\bwurzel aus\b/g, "sqrt").replace(/π/g, "pi");
+  let i = 0;
+  const nums = { pi: Math.PI, e: Math.E };
+  const isDigit = c => c >= "0" && c <= "9" || c === ".";
+  function ws() { while (i < s.length && /\s/.test(s[i])) i++; }
+  function peek() { ws(); return s[i]; }
+  function parseExpr() {
+    let v = parseTerm();
+    for (;;) {
+      const c = peek();
+      if (c === "+" ) { i++; v += parseTerm(); }
+      else if (c === "-") { i++; v -= parseTerm(); }
+      else return v;
+    }
+  }
+  function parseTerm() {
+    let v = parsePow();
+    for (;;) {
+      const c = peek();
+      if (c === "*") { i++; v *= parsePow(); }
+      else if (c === "/") { i++; const d = parsePow(); if (d === 0) throw new Error("Division durch 0"); v /= d; }
+      else if (c === "%") { i++; v = v % parsePow(); }
+      else return v;
+    }
+  }
+  function parsePow() {
+    let v = parseUnary();
+    if (peek() === "^") { i++; v = Math.pow(v, parsePow()); }
+    return v;
+  }
+  function parseUnary() {
+    ws();
+    if (s[i] === "-") { i++; return -parseUnary(); }
+    if (s[i] === "+") { i++; return parseUnary(); }
+    return parseAtom();
+  }
+  function parseAtom() {
+    ws();
+    if (s[i] === "(") { i++; const v = parseExpr(); ws(); if (s[i] === ")") i++; return v; }
+    const fn = /^(sqrt|sin|cos|tan|log|ln|abs|round|floor|ceil|exp)\s*\(/.exec(s.slice(i));
+    if (fn) {
+      i += fn[0].length;
+      const v = parseExpr(); ws();
+      if (s[i] === ")") i++;
+      const f = fn[1];
+      const map = { sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, log: Math.log10, ln: Math.log, abs: Math.abs, round: Math.round, floor: Math.floor, ceil: Math.ceil, exp: Math.exp };
+      return map[f](v);
+    }
+    const word = /^[a-z]+/.exec(s.slice(i));
+    if (word && nums[word[0]] !== undefined) { i += word[0].length; return nums[word[0]]; }
+    if (word && word[0] === "pi") { i += 2; return Math.PI; }
+    let start = i;
+    while (i < s.length && (isDigit(s[i]))) i++;
+    if (start === i) throw new Error("Ungültiger Ausdruck");
+    return parseFloat(s.slice(start, i));
+  }
+  const v = parseExpr();
+  ws();
+  if (i < s.length) throw new Error("Rest: " + s.slice(i));
+  if (!isFinite(v)) throw new Error("kein endliches Ergebnis");
+  const rounded = Math.abs(v) >= 1e-6 ? Math.round(v * 1e8) / 1e8 : v;
+  return rounded;
+}
+
+const UNITS = {
+  laenge: { m: 1, km: 1000, cm: 0.01, mm: 0.001, dm: 0.1, mi: 1609.344, meile: 1609.344, meilen: 1609.344, mile: 1609.344, miles: 1609.344, ft: 0.3048, fuss: 0.3048, feet: 0.3048, in: 0.0254, zoll: 0.0254, inch: 0.0254, yd: 0.9144, yard: 0.9144, nm: 1852, seemeile: 1852 },
+  gewicht: { g: 1, kg: 1000, mg: 0.001, t: 1000000, tonne: 1000000, tonnen: 1000000, lb: 453.59237, pfund: 453.59237, oz: 28.349523, unze: 28.349523, unzen: 28.349523 },
+  volumen: { l: 1, liter: 1, ml: 0.001, cl: 0.01, dl: 0.1, m3: 1000, kubikmeter: 1000, gal: 3.785411784, gallon: 3.785411784, pint: 0.473176 },
+  zeit: { s: 1, sek: 1, sekunde: 1, sekunden: 1, min: 60, minute: 60, minuten: 60, h: 3600, std: 3600, stunde: 3600, stunden: 3600, tag: 86400, tage: 86400, woche: 604800, wochen: 604800, jahr: 31536000, jahre: 31536000 },
+  daten: { bit: 1, byte: 8, kb: 8192, mb: 8388608, gb: 8589934592, tb: 8796093022208 }
+};
+function convert(num, from, to) {
+  from = fold(from).replace(/\./g, ""); to = fold(to).replace(/\./g, "");
+  if ((from === "c" || from === "celsius") || (to === "f" || to === "fahrenheit") || (from === "f") || (to === "c") || from === "kelvin" || to === "kelvin") {
+    let c;
+    if (from === "c" || from === "celsius") c = num;
+    else if (from === "f" || from === "fahrenheit") c = (num - 32) * 5 / 9;
+    else if (from === "k" || from === "kelvin") c = num - 273.15;
+    else return null;
+    if (to === "c" || to === "celsius") return c;
+    if (to === "f" || to === "fahrenheit") return c * 9 / 5 + 32;
+    if (to === "k" || to === "kelvin") return c + 273.15;
+    return null;
+  }
+  for (const g of Object.values(UNITS)) {
+    if (g[from] !== undefined && g[to] !== undefined) return num * g[from] / g[to];
+  }
+  return null;
+}
+const UNIT_LABEL = { celsius: "Grad Celsius", fahrenheit: "Grad Fahrenheit", c: "Grad Celsius", f: "Grad Fahrenheit", kelvin: "Kelvin", km: "Kilometer", m: "Meter", cm: "Zentimeter", mm: "Millimeter", mi: "Meilen", meilen: "Meilen", ft: "Fuß", in: "Zoll", zoll: "Zoll", kg: "Kilogramm", g: "Gramm", lb: "Pfund", pfund: "Pfund", l: "Liter", ml: "Milliliter", gal: "Gallonen", s: "Sekunden", min: "Minuten", h: "Stunden", stunden: "Stunden", c: "Grad Celsius", f: "Grad Fahrenheit", k: "Kelvin", byte: "Byte", kb: "Kilobyte", mb: "Megabyte", gb: "Gigabyte" };
+
+function fmtNum(n) {
+  if (typeof n !== "number" || !isFinite(n)) return String(n);
+  if (Math.abs(n) >= 1e15 || (Math.abs(n) < 1e-4 && n !== 0)) return n.toExponential(4);
+  return n.toLocaleString("de-DE", { maximumFractionDigits: 6 });
+}
+
+/* ------------------------------------------------------------
+   Textwerkzeuge
+   ------------------------------------------------------------ */
+function textTool(q) {
+  let m = q.match(/z(?:ae|ä)hl(?:e)?\s+(?:die\s+)?w(?:oe|ö)rter(?:\s+in\s+(.+))?/i);
+  if (m) {
+    const t = m[1] || memory.history.filter(h => h.role === "user").slice(-2)[0]?.content || "";
+    const words = String(t).trim().split(/\s+/).filter(Boolean);
+    return { text: "Der Text enthält " + words.length + " Wörter, " + String(t).length + " Zeichen und " + (String(t).match(/[.!?]+/g) || []).length + " Sätze" + addr() + "." };
+  }
+  m = q.match(/(?:in\s+)?gro(?:ss|ß)buchstaben(?:\s+(.+))?/i);
+  if (m && m[1]) return { text: m[1].toUpperCase() };
+  m = q.match(/base64(?:\s+(?:von|für))?\s+(.+)/i);
+  if (m) {
+    try { return { text: "Base64" + addr() + ":\n" + btoa(unescape(encodeURIComponent(m[1]))) }; } catch (e) { return null; }
+  }
+  m = q.match(/(?:sha256|hash)(?:\s+(?:von|für))?\s+(.+)/i);
+  if (m) return { hash: m[1] };
+  return null;
+}
+async function sha256(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+/* ------------------------------------------------------------
+   Datei-Generatoren
+   ------------------------------------------------------------ */
+function htmlPage(title, text, sources) {
+  const paras = String(text).split(/(?<=[.!?])\s+/).filter(s => s.length > 30).slice(0, 8).map(s => "    <p>" + esc(s) + "</p>").join("\n");
+  return `<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#070d14;color:#dbeaf2;line-height:1.65}
+  main{max-width:760px;margin:0 auto;padding:48px 24px 80px}
+  h1{font-size:2.1rem;line-height:1.15;margin:0 0 6px;color:#eafcff}
+  .lead{color:#6f93a5;font-family:ui-monospace,monospace;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:28px}
+  h2{margin-top:36px;font-size:1.15rem;color:#8fe9f0}
+  p{margin:0 0 14px}
+  ul{padding-left:20px}li{margin:6px 0}
+  a{color:#4fe3f0}
+  footer{margin-top:48px;border-top:1px solid #173041;padding-top:14px;font-family:ui-monospace,monospace;font-size:.72rem;color:#5f8597}
+</style>
+</head>
+<body>
+<main>
+  <h1>${esc(title)}</h1>
+  <div class="lead">Erstellt von J.A.R.V.I.S. · ${new Date().toLocaleString("de-DE")}</div>
+${paras || "    <p>" + esc(text) + "</p>"}
+${sources && sources.length ? "  <h2>Quellen</h2>\n  <ul>\n" + sources.map(s => `    <li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a></li>`).join("\n") + "\n  </ul>" : ""}
+  <footer>J.A.R.V.I.S. MOBILE · LOKALES GEHIRN · ${CONFIG.version}</footer>
+</main>
+</body>
+</html>`;
+}
+
+function markdownDoc(title, text, sources) {
+  const lines = ["# " + title, "", "_Erstellt von J.A.R.V.I.S. am " + new Date().toLocaleString("de-DE") + "_", ""];
+  String(text).split(/\n+/).forEach(p => { if (p.trim()) lines.push(p.trim(), ""); });
+  if (sources && sources.length) {
+    lines.push("## Quellen", "");
+    sources.forEach((s, i) => lines.push(`${i + 1}. [${s.title || s.url}](${s.url})`));
+  }
+  return lines.join("\n");
+}
+
+function csvFrom(topic, spec) {
+  const cols = (spec || "").split(/,| und /).map(s => s.trim()).filter(Boolean);
+  const header = cols.length ? cols : ["Eintrag", "Wert", "Notiz"];
+  const rows = [
+    ["Beispiel 1", "1", "von JARVIS angelegte Vorlage"],
+    ["Beispiel 2", "2", ""],
+    ["Beispiel 3", "3", ""]
+  ];
+  return [header.join(";"), ...rows.map(r => r.slice(0, header.length).join(";"))].join("\n") + "\n";
+}
+
+function codeSnippet(desc, lang) {
+  const d = desc.toLowerCase();
+  const l = (lang || "python").toLowerCase();
+  if (l.startsWith("py")) {
+    if (/prime|primzahl/.test(d)) return `# Primzahlen bis n – erzeugt von J.A.R.V.I.S.\ndef primes(n: int):\n    sieve = bytearray([1]) * (n + 1)\n    sieve[0:2] = b"\\x00\\x00"\n    for i in range(2, int(n ** 0.5) + 1):\n        if sieve[i]:\n            sieve[i * i::i] = b"\\x00" * len(sieve[i * i::i])\n    return [i for i, v in enumerate(sieve) if v]\n\n\nif __name__ == "__main__":\n    print(primes(100))\n`;
+    if (/sort|sortier/.test(d)) return `# Sortieren – erzeugt von J.A.R.V.I.S.\ndef sortiere(items):\n    return sorted(items, key=lambda x: (str(x).lower()))\n\n\nif __name__ == "__main__":\n    print(sortiere(["Zebra", "apfel", "Mond"]))\n`;
+    if (/wetter|api|http|request/.test(d)) return `# HTTP-Anfrage – erzeugt von J.A.R.V.I.S.\nimport json\nimport urllib.request\n\n\ndef hole(url: str) -> dict:\n    req = urllib.request.Request(url, headers={"User-Agent": "Jarvis/2.5"})\n    with urllib.request.urlopen(req, timeout=15) as r:\n        return json.loads(r.read().decode("utf-8"))\n\n\nif __name__ == "__main__":\n    daten = hole("https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.41&current=temperature_2m")\n    print(json.dumps(daten, indent=2, ensure_ascii=False))\n`;
+    return `#!/usr/bin/env python3\n"""${desc}\n\nErzeugt von J.A.R.V.I.S. – Grundgerüst, bitte an die Aufgabe anpassen.\n"""\nimport argparse\n\n\ndef run(argument: str) -> str:\n    # TODO: eigentliche Logik\n    return f"Verarbeitet: {argument}"\n\n\ndef main() -> None:\n    parser = argparse.ArgumentParser(description="${desc.replace(/"/g, "'")}")\n    parser.add_argument("eingabe", nargs="?", default="")\n    args = parser.parse_args()\n    print(run(args.eingabe))\n\n\nif __name__ == "__main__":\n    main()\n`;
+  }
+  if (l.startsWith("js") || l.startsWith("ts")) {
+    return `// ${desc}\n// Erzeugt von J.A.R.V.I.S. – Grundgerüst\n\nasync function run(eingabe) {\n  if (!eingabe) throw new Error("Eingabe fehlt");\n  // TODO: eigentliche Logik\n  return { ok: true, eingabe, zeit: new Date().toISOString() };\n}\n\nrun(process.argv[2] || "Beispiel")\n  .then(r => console.log(r))\n  .catch(e => console.error(e.message));\n`;
+  }
+  if (l.startsWith("html")) return htmlPage(desc, desc, []);
+  return "# " + desc + "\n";
+}
+
+/* ------------------------------------------------------------
+   Kontext / Helfer für Fähigkeiten
+   ------------------------------------------------------------ */
+async function geoPosition(timeout) {
+  if (!global.navigator || !navigator.geolocation) return null;
+  if (global.__geoCache && now() - global.__geoCache.at < 15 * 60000) return global.__geoCache.pos;
+  return new Promise(resolve => {
+    let done = false;
+    const t = setTimeout(() => { if (!done) { done = true; resolve(null); } }, timeout || 6000);
+    navigator.geolocation.getCurrentPosition(p => {
+      if (done) return; done = true; clearTimeout(t);
+      const pos = { lat: p.coords.latitude, lon: p.coords.longitude };
+      global.__geoCache = { pos, at: now() };
+      resolve(pos);
+    }, () => { if (!done) { done = true; clearTimeout(t); resolve(null); } }, { timeout: timeout || 6000, maximumAge: 600000 });
+  });
+}
+
+function setStatus(t) { if (global.setUiStatus) global.setUiStatus(t); }
+
+function weatherText(w) {
+  const CODE = { 0: "klar", 1: "überwiegend klar", 2: "teils bewölkt", 3: "bedeckt", 45: "neblig", 48: "Reifnebel", 51: "leichter Niesel", 53: "Niesel", 55: "starker Niesel", 61: "leichter Regen", 63: "Regen", 65: "starker Regen", 66: "gefrierender Regen", 67: "gefrierender Regen", 71: "leichter Schneefall", 73: "Schneefall", 75: "starker Schneefall", 77: "Schneegriesel", 80: "Regenschauer", 81: "Schauer", 82: "heftige Schauer", 85: "Schneeschauer", 86: "Schneeschauer", 95: "Gewitter", 96: "Gewitter mit Hagel", 99: "schweres Gewitter mit Hagel" };
+  const cur = w.cur, d = w.daily;
+  const t = Math.round(cur.temperature_2m);
+  const feels = Math.round(cur.apparent_temperature);
+  const desc = CODE[cur.weather_code] || "unbekannt";
+  let text = "In " + w.loc.name + " sind es aktuell " + t + " Grad bei " + desc + ", gefühlt " + feels + " Grad. " +
+    "Luftfeuchte " + Math.round(cur.relative_humidity_2m) + " Prozent, Wind " + Math.round(cur.wind_speed_10m) + " km/h.";
+  if (d && d.temperature_2m_max) {
+    text += " Heute " + Math.round(d.temperature_2m_min[0]) + " bis " + Math.round(d.temperature_2m_max[0]) + " Grad";
+    if (d.precipitation_probability_max && d.precipitation_probability_max[0] != null) text += " mit " + d.precipitation_probability_max[0] + " Prozent Regenwahrscheinlichkeit";
+    text += ".";
+    if (d.temperature_2m_max[1] != null) text += " Morgen " + Math.round(d.temperature_2m_min[1]) + " bis " + Math.round(d.temperature_2m_max[1]) + " Grad.";
+  }
+  return text;
+}
+
+/* ------------------------------------------------------------
+   Recherche (Kernstück)
+   ------------------------------------------------------------ */
+async function research(query, opts) {
+  opts = opts || {};
+  setStatus("RECHERCHE LÄUFT …");
+  const wantsFresh = /aktuell|heute|neu|neueste|202[5-9]|live|preis|kurs|wahl|spiel|ergebnis/i.test(query);
+  let wiki = [], web = [];
+  const jobs = [
+    Net.wikiSearch(query, "de").then(r => { wiki = r || []; }).catch(() => {}),
+    Net.search(query).then(r => { web = r || []; }).catch(() => {})
+  ];
+  await Promise.all(jobs);
+
+  const out = { query, wiki, web, summary: "", sourceText: "", used: [] };
+  const wikiTop = wiki[0];
+  const webTop = web[0];
+
+  if (!opts.noFetch && (wantsFresh || !wikiTop || (webTop && !wikiTop)) && (webTop || []).length) {
+    try {
+      setStatus("SEITE WIRD GELESEN …");
+      const page = await Net.page(webTop.url, 22000);
+      out.sourceText = page.text;
+      out.used.push({ title: page.title, url: page.url });
+    } catch (e) {}
+  }
+
+  if (wikiTop && wikiTop.extract && wikiTop.extract.length > 80) {
+    out.used.push({ title: wikiTop.title, url: wikiTop.url });
+    out.summary = summarize(wikiTop.extract + " " + (out.sourceText ? out.sourceText.slice(0, 4000) : ""), opts.sentences || 4);
+  } else if (out.sourceText) {
+    out.summary = summarize(out.sourceText, opts.sentences || 4);
+  } else if (web.length) {
+    out.summary = summarize(web.map(w => w.snippet).join(" "), opts.sentences || 3);
+    web.slice(0, 2).forEach(w => out.used.push({ title: w.title, url: w.url }));
+  }
+
+  web.slice(0, 3).forEach(w => { if (!out.used.some(u => u.url === w.url)) out.used.push({ title: w.title, url: w.url }); });
+  return out;
+}
+
+function researchAnswer(res) {
+  if (!res.summary) return null;
+  const intro = res.query.length > 70 ? "Ich habe nachgesehen" : "Ich habe nachgesehen" + addr();
+  return intro + ". " + res.summary;
+}
+
+/* ------------------------------------------------------------
+   Wetter / News
+   ------------------------------------------------------------ */
+async function weatherAnswer(city) {
+  setStatus("WETTER WIRD GELADEN …");
+  let pos = null;
+  if (!city) pos = await geoPosition(6000);
+  try {
+    const w = await Net.weather(pos, city);
+    if (!w) return null;
+    return weatherText(w);
+  } catch (e) { return null; }
+}
+
+async function newsText(n) {
+  const items = await Net.news();
+  if (!items.length) return null;
+  const use = items.slice(0, n || 3);
+  return {
+    text: "Die Lage" + addr() + ":\n" + use.map((i, k) => (k + 1) + ". " + trimText(i.title, 120) + (i.snippet ? " – " + trimText(i.snippet, 130) : "")).join("\n"),
+    sources: use.map(i => ({ title: i.title, url: i.url }))
+  };
+}
+
+/* ------------------------------------------------------------
+   Datei-Aufträge
+   ------------------------------------------------------------ */
+const FILE_RE = /(datei|dokument|textdatei|markdown|\.md\b|\.txt\b|\.html\b|html[- ]seite|webseite|\.csv\b|tabelle|\.json\b|\.py\b|python[- ]?skript|\.js\b|javascript|programm|code|skript|notiz|protokoll|bericht|zusammenfassung|pdf)/i;
+
+function detectFormat(q) {
+  if (/\.html\b|html[- ]?seite|webseite|website|landingpage|\bhtml\b/i.test(q)) return "html";
+  if (/\.csv\b|\bcsv\b|tabelle|excel/i.test(q)) return "csv";
+  if (/\.json\b|\bjson\b/i.test(q)) return "json";
+  if (/\.md\b|markdown/i.test(q)) return "md";
+  if (/\.py\b|python/i.test(q)) return "py";
+  if (/\.js\b|javascript|node/i.test(q)) return "js";
+  if (/\.svg\b|\bsvg\b/i.test(q)) return "svg";
+  if (/\.txt\b|textdatei/i.test(q)) return "txt";
+  return "md";
+}
+
+function cleanTopic(t) {
+  return String(t)
+    .replace(/^[\s:,-]+/, "")
+    .replace(/\b(bitte|mir|mal|eine|einen|einem|der|die|das|als|datei|dokument|zum|zum thema|über|ueber|zu)\b/gi, " ")
+    .replace(/\b(md|txt|html|csv|json|pdf|markdown|datei|dokument)\b/gi, " ")
+    .replace(/\s+/g, " ").trim();
+}
+
+async function makeFile(opts) {
+  const fmt = opts.format || "md";
+  const topic = (opts.topic || "Notiz").trim() || "Notiz";
+  const title = topic.charAt(0).toUpperCase() + topic.slice(1);
+  let text = opts.content || "";
+  let sources = opts.sources || [];
+  if (!text && opts.research) {
+    setStatus("INHALT WIRD RECHERCHIERT …");
+    const r = await research(topic, { sentences: 6 });
+    text = r.summary || "";
+    sources = r.used;
+  }
+  if (fmt === "html") {
+    text = htmlPage(title, text || topic, sources);
+  } else if (fmt === "md") {
+    text = markdownDoc(title, text || topic, sources);
+  } else if (fmt === "csv") {
+    text = csvFrom(topic, opts.columns);
+  } else if (fmt === "json") {
+    text = JSON.stringify({ titel: title, erstellt: new Date().toISOString(), inhalt: text, quellen: sources.map(s => s.url) }, null, 2);
+  } else if (fmt === "py" || fmt === "js") {
+    text = codeSnippet(topic, fmt);
+  } else if (fmt === "svg") {
+    text = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><rect width="800" height="450" fill="#070d14"/><text x="40" y="120" fill="#4fe3f0" font-family="monospace" font-size="34">${esc(title)}</text><text x="40" y="170" fill="#6f93a5" font-family="monospace" font-size="14">J.A.R.V.I.S. · ${new Date().toLocaleDateString("de-DE")}</text></svg>`;
+  } else {
+    text = String(text || topic);
+  }
+  const name = slugify(topic).slice(0, 40) + "." + fmt;
+  const item = await createFile(name, text, "file");
+  return { item, text, sources };
+}
+
+/* ------------------------------------------------------------
+   Bild-Erzeugung
+   ------------------------------------------------------------ */
+async function makeImage(promptRaw, opts) {
+  opts = opts || {};
+  const prompt = promptRaw.replace(/\b(bitte|mir|mal|ein|eine|einen|das|bild|foto|grafik|von|zeig)\b/gi, " ").replace(/\s+/g, " ").trim() || promptRaw;
+  const styled = prompt + (/, cinematic lighting, highly detailed, 4k/.test(prompt) ? "" : ", cinematic lighting, highly detailed, 4k");
+  setStatus("BILD WIRD ERZEUGT …");
+  const img = await Net.image(styled, { w: opts.w || 1024, h: opts.h || 1024 });
+  const name = "bild-" + slugify(prompt).slice(0, 32) + "-" + img.seed + ".jpg";
+  const file = new File([img.blob], name, { type: img.blob.type || "image/jpeg" });
+  const item = await createFile(name, file, "image");
+  item.prompt = prompt;
+  const src = URL.createObjectURL(img.blob);
+  global.__imageCache = global.__imageCache || {};
+  global.__imageCache[item.id] = src;
+  return { item, src, prompt };
+}
+
+/* ------------------------------------------------------------
+   Fähigkeiten-Erkennung
+   ------------------------------------------------------------ */
+function detect(q, raw) {
+  const t = q;
+
+  if (/^(hallo|hi|hey|guten\s+(tag|morgen|abend)|servus|moin)\b/.test(t)) return { id: "greeting" };
+  if (/^(danke|vielen\s+dank|dankeschön|danke\s+sehr|super|klasse|perfekt)\b/.test(t)) return { id: "thanks" };
+  if (/^(tschüss|auf\s+wiedersehen|bis\s+(dann|später|bald)|ciao|ade|gute nacht)\b/.test(t)) return { id: "farewell" };
+  if (/(wie\s+geht\s+es\s+dir|wie\s+geht's|alles\s+klar\s+bei\s+dir)/.test(t)) return { id: "howAreYou" };
+  if (/(wer\s+bist\s+du|wie\s+heisst\s+du|wie\s+heißt\s+du|dein\s+name|was\s+bist\s+du)/.test(t)) return { id: "identity" };
+  if (/(stimmung|laune|fühlst\s+du\s+dich|gefühle)/.test(t)) return { id: "mood" };
+  if (/(witz|humor|lustig|erzähl\s+.*witz)/.test(t)) return { id: "humor" };
+  if (/^(ja|jawohl|genau|richtig|stimmt|klar|natürlich|sicher|okay|ok|einverstanden|passt|gut)$/.test(t)) return { id: "agreement" };
+  if (/^(nein|nö|nee|quatsch|falsch|auf keinen fall|lieber nicht)$/.test(t)) return { id: "disagreement" };
+  if (/(was\s+kannst\s+du|hilfe|welche\s+funktionen|was\s+beherrschst\s+du|fähigkeiten)/.test(t)) return { id: "capabilities" };
+
+  let m;
+  if (/(uhrzeit|wie\s+spät|wie\s+viel\s+uhr|aktuelle\s+zeit)/.test(t)) return { id: "time" };
+  if (/(datum|welcher\s+tag|welches\s+datum|heutige\s+datum|kalenderwoche)/.test(t)) return { id: "date" };
+
+  m = raw.match(/(?:erinnere|erinner|wecke|wecker|timer)\b.*?(?:in|nach)\s+(\d+)\s*(sek|sekunden|min|minuten|std|stunden|h)?/i);
+  if (m) return { id: "timer", minutes: parseFloat(m[1]) * (/sek/i.test(m[2] || "") ? 1 / 60 : /std|stunden|^h$/i.test(m[2] || "") ? 60 : 1), what: (raw.match(/\b(?:an|dass|daran|dass ich)\s+(.+)$/i) || [])[1] || "" };
+  m = raw.match(/^timer\s+(\d+)\s*(sek\w*|min\w*|std\w*|stunden?)?$/i);
+  if (m) return { id: "timer", minutes: parseFloat(m[1]) * (/sek/i.test(m[2] || "") ? 1 / 60 : /std|stunden/i.test(m[2] || "") ? 60 : 1) };
+
+  if (/(was\s+weißt\s+du\s+über\s+mich|was\s+hast\s+du\s+gespeichert|mein\s+gedächtnis|gespeicherte\s+informationen|wie\s+heiße\s+ich|was\s+merkst\s+du\s+dir)/.test(t)) return { id: "memoryRecall" };
+  if (/(gedächtnis\s+löschen|alles\s+vergessen|gedächtnis\s+leeren|vergiss\s+alles)/.test(t)) return { id: "memoryClear" };
+  m = raw.match(/(?:ich\s+heiße|mein\s+name\s+ist|nenn\s+mich|man\s+nennt\s+mich)\s+([A-ZÄÖÜ][\wäöüß-]+)/i);
+  if (m) return { id: "memorySave", key: "Name des Nutzers", value: m[1] };
+  m = raw.match(/(?:ich\s+wohne\s+in|ich\s+lebe\s+in|mein\s+wohnort\s+ist)\s+([\wäöüßÄÖÜ.\- ]{2,40})/i);
+  if (m) return { id: "memorySave", key: "Wohnort", value: m[1].trim() };
+  m = raw.match(/(?:merke\s+dir|merk\s+dir|speichere|notiere|behalte)\s+(.+?)(?:\s*[:=]\s*|\s+als\s+)(.+)/i);
+  if (m) return { id: "memorySave", key: m[1].trim(), value: m[2].trim() };
+  m = raw.match(/(?:vergiss|lösche|entferne)\s+(.+)/i);
+  if (m && !/datei|archiv|bild/i.test(m[1])) return { id: "forget", key: m[1].trim() };
+
+  if (/(zeig|liste|was ist im|was habe ich).*(datei|archiv|dokumente)|meine dateien|archiv\s+anzeigen/.test(t)) return { id: "fileList" };
+  m = raw.match(/(?:öffne|zeige|lade|herunterladen?)\s+(?:die\s+)?datei\s+(.+)/i);
+  if (m) return { id: "fileOpen", name: m[1].trim() };
+
+  if (/(erstelle|erzeuge|generiere|mach|male|zeichne|bau)\b.*\b(bild|foto|grafik|illustration|wallpaper|logo|poster)\b/i.test(t) ||
+      /^(bild|foto|grafik)\s+(von|über|zu)\s+(.+)/i.test(t)) {
+    m = raw.match(/(?:bild|foto|grafik|illustration|wallpaper|logo|poster)\s*(?:von|über|zu|mit|im|in|:)?\s*(.+)$/i);
+    return { id: "image", prompt: (m ? m[1] : raw).replace(/^(bitte\s+)?(erstelle|erzeuge|generiere|mach|male|zeichne|bau)\w*\s*/i, "").trim() };
+  }
+
+  if (FILE_RE.test(t) && /(erstelle|erzeuge|schreib|mach|generiere|baue|speichere|exportiere|notiere|fass|fasse)/.test(t)) {
+    const fmt = detectFormat(raw);
+    m = raw.match(/über\s+(.+?)(?:\s+als\s+|\s+in\s+(?:einer|einem|eine|einem)?\s*(?:datei|dokument)|$)/i)
+      || raw.match(/(?:zu|zum\s+thema|thema)\s+(.+?)(?:\s+als\s+|$)/i)
+      || raw.match(/(?:datei|dokument|bericht|notiz|protokoll|tabelle|seite|programm|code|skript)\s+(?:mit|über|zu|für|von)?\s*(.+)$/i);
+    let topic = m ? cleanTopic(m[1]) : "";
+    if (!topic) {
+      m = raw.match(/(?:erstelle|erzeuge|schreib|mach|generiere|baue)\s+(?:mir\s+)?(?:eine?n?\s+)?(?:[\w-]+\s+)?(?:datei|dokument|notiz|tabelle|seite|programm|code|skript)\s*(?:mit|über|zu|für|von|:)?\s*(.*)$/i);
+      topic = m ? cleanTopic(m[1]) : "";
+    }
+    return { id: "file", format: fmt, topic: topic || "", research: !/programm|code|skript|vorlage|template/i.test(t) };
+  }
+
+  m = raw.match(/(?:fasse|zusammenfassen|lies|lese|was\s+steht\s+(?:auf|in))\s*(?:die\s+seite|den\s+artikel|den\s+link)?\s*(https?:\/\/\S+)/i);
+  if (m) return { id: "readUrl", url: m[1] };
+  if (/^https?:\/\/\S+$/.test(raw.trim())) return { id: "readUrl", url: raw.trim() };
+
+  if (/(briefing|nachrichten|news|schlagzeilen|was\s+ist\s+heute\s+los|lage)/.test(t)) return { id: "briefing" };
+  if (/(wetter|temperatur|regen|schnee|wind)\b/.test(t) && !/bild|foto/.test(t)) {
+    m = raw.match(/(?:in|für|bei)\s+([A-ZÄÖÜ][\wäöüß.\- ]{2,30})$/i);
+    return { id: "weather", city: m ? m[1].trim() : "" };
+  }
+  m = raw.match(/(?:rechne|berechne|was\s+sind|was\s+ist|wie\s+viel\s+sind|wie\s+viel\s+ist|wieviel|wieviel\s+ist)\s+([0-9+\-*/().,%^ \s]+?)(?:\s*(?:prozent|%)?\s*von\s*([0-9.,]+))?$/i);
+  if (m && /\d/.test(m[1])) return { id: "math", expr: m[1], percentOf: m[2] };
+  if (/^[\d\s+\-*/().,%^]+$/.test(raw.trim()) && raw.trim().length > 2 && /\d/.test(raw)) return { id: "math", expr: raw };
+
+  m = raw.match(/(?:wie\s+viele?\s+sind|wie\s+viel\s+sind|rechne|wandle|umrechnen|umgerechnet)\s+([0-9.,]+)\s*((?:grad\s+)?[a-zäöü]{1,14})\s*(?:in|nach|zu|=)\s*((?:grad\s+)?[a-zäöü]{1,14})/i);
+  if (m) return { id: "convert", num: parseFloat(m[1].replace(",", ".")), from: m[2], to: m[3] };
+  m = raw.match(/^([0-9.,]+)\s*((?:grad\s+)?[a-zäöü]{1,14})\s+(?:in|nach)\s+((?:grad\s+)?[a-zäöü]{1,14})$/i);
+  if (m) return { id: "convert", num: parseFloat(m[1].replace(",", ".")), from: m[2], to: m[3] };
+  m = raw.match(/^([0-9.,]+)\s*°\s*([cf])\s*(?:in|nach)\s*°?\s*([cf])$/i);
+  if (m) return { id: "convert", num: parseFloat(m[1].replace(",", ".")), from: m[2], to: m[3] };
+
+  if (/(suche|google|recherchiere|finde|schlag\s+nach|informier|was\s+ist|was\s+sind|wer\s+(?:ist|war)|wie\s+funktioniert|erklär|erklaer|wann\s+war|wo\s+ist|warum|wieso|wozu|was\s+bedeutet|neuigkeiten)/.test(t)) {
+    const q2 = raw.replace(/^(jarvis\s+)?(bitte\s+)?(suche|google|recherchiere|finde|schlag\s+nach|informiere\s+mich|informier\s+mich|erzähl\s+mir|erzaehl\s+mir)\s*(nach|über|ueber|zu|im\s+internet|im\s+netz)?\s*/i, "").trim();
+    return { id: "research", query: q2 || raw, deep: /recherchier|ausführlich|genau|detail/i.test(t) };
+  }
+  if (/(system|diagnose|status|telemetrie)/.test(t) && t.split(" ").length < 5) return { id: "system" };
+
+  {
+    const qt = termFreq(raw);
+    let bk = null, bs = 0;
+    for (const k of KNOWLEDGE) {
+      let sc = cosine(qt, k.tf);
+      for (const kw of k.keywords) if (fold(raw).includes(kw)) sc += 0.55;
+      if (sc > bs) { bs = sc; bk = k; }
+    }
+    if (bs > 0.55) return { id: "knowledge", entry: bk };
+  }
+  return null;
+}
+
+/* ------------------------------------------------------------
+   Ausführung
+   ------------------------------------------------------------ */
+async function execute(plan, raw) {
+  const cards = [];
+  switch (plan.id) {
+    case "greeting": {
+      const h = new Date().getHours();
+      const kind = h < 11 ? "greetingMorning" : h < 18 ? "greetingDay" : "greetingEvening";
+      return { text: say(kind) };
+    }
+    case "thanks": return { text: say("thanks") };
+    case "farewell": return { text: say("farewell") };
+    case "howAreYou": return { text: say("howAreYou") };
+    case "identity": return { text: say("identity") };
+    case "mood": return { text: say("mood") };
+    case "humor": return { text: say("humor") };
+    case "agreement": return { text: say("agreement") };
+    case "disagreement": return { text: say("disagreement") };
+
+    case "capabilities": {      const caps = global.jarvis ? global.jarvis.getCapabilities() : { toolCount: 20 };
+      return { text: "Meine Fähigkeiten" + addr() + ":\n" +
+        "• Recherche im Internet, Seiten lesen und zusammenfassen\n" +
+        "• Dateien erzeugen (Text, Markdown, HTML, CSV, JSON, Code) und im Labor archivieren\n" +
+        "• Bilder erzeugen und speichern (kostenlos, ohne Login)\n" +
+        "• Wetter, Nachrichten und Tagesbriefing\n" +
+        "• Rechnen, Umrechnen, Timer und Erinnerungen\n" +
+        "• Gedächtnis für Namen, Vorlieben und Notizen\n" +
+        "• Deine Dateien und dein Archiv verwalten\n" +
+        "Aktuell aktiv: " + caps.toolCount + " Werkzeuge, " + KNOWLEDGE.length + " Wissenseinträge." };
+    }
+
+    case "knowledge": {
+      if (plan.entry) { memory.pushContext(plan.entry.category); return { text: plan.entry.answer + addr() + "." }; }
+      break;
+    }
+
+    case "time": {
+      const t = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+      return { text: rotation.fresh("time", ["Es ist {t}, Sir.", "Die aktuelle Uhrzeit lautet {t}, Sir.", "Es ist jetzt {t}, Sir."]).replace("{t}", t) };
+    }
+    case "date": {
+      const d = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      const kw = (() => { const t = new Date(); const u = new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())); const day = u.getUTCDay() || 7; u.setUTCDate(u.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(u.getUTCFullYear(), 0, 1)); return Math.ceil(((u - y0) / 86400000 + 1) / 7); })();
+      return { text: "Heute ist " + d + ", Kalenderwoche " + kw + addr() + "." };
+    }
+
+    case "timer": {
+      const mins = Math.max(0.05, plan.minutes || 5);
+      const ms = mins * 60000;
+      const label = plan.what ? plan.what.replace(/^(dass\s+ich\s+|an\s+|daran\s+)/i, "") : "Zeit ist um";
+      setTimeout(() => {
+        if (global.watch) global.watch("warn", "TIMER", "Erinnerung: " + label, "Der Timer von " + (mins < 1 ? Math.round(ms / 1000) + " Sekunden" : mins + " Minuten") + " ist abgelaufen.");
+        if (global.jarvis) global.jarvis.speak("Sir, eine Erinnerung: " + label);
+        global.__lastReminder = label;
+      }, ms);
+      return { text: "Sehr wohl" + addr() + ". Ich melde mich in " + (mins < 1 ? Math.round(ms / 1000) + " Sekunden" : fmtNum(mins) + " Minuten") + (plan.what ? " wegen „" + trimText(plan.what, 60) + "“" : "") + "." };
+    }
+
+    case "memorySave": {
+      memory.remember(plan.key, plan.value, "nutzer");
+      return { text: "Notiert" + addr() + ". Ich habe mir „" + plan.key + "“ gemerkt: " + trimText(plan.value, 120) + "." };
+    }
+    case "memoryRecall": {
+      const facts = memory.facts;
+      if (!facts.length) return { text: "Mein Gedächtnis ist noch leer, Sir. Sagen Sie zum Beispiel „merke dir Lieblingsfarbe: Blau“." };
+      return { text: "Das habe ich mir gemerkt" + addr() + ":\n" + facts.slice(-14).map(f => "• " + f.key + ": " + trimText(f.value, 100)).join("\n") };
+    }
+    case "forget": {
+      const n = memory.forget(plan.key);
+      return { text: n ? "Ich habe " + n + " Eintrag dazu entfernt, Sir." : "Dazu habe ich nichts gespeichert gefunden, Sir." };
+    }
+    case "memoryClear": {
+      memory.clear(); rotation.recent = {}; rotation.save();
+      return { text: "Gedächtnis und Verlauf sind gelöscht, Sir. Ich starte mit leerem Kopf." };
+    }
+
+    case "math": {
+      try {
+        let v;
+        if (plan.percentOf) v = calc(plan.expr) / 100 * parseFloat(String(plan.percentOf).replace(",", "."));
+        else v = calc(plan.expr);
+        return { text: "Das Ergebnis lautet " + fmtNum(v) + addr() + "." };
+      } catch (e) { return { text: "Diesen Ausdruck konnte ich nicht sauber berechnen, Sir. Bitte nur Zahlen und Grundrechenarten." }; }
+    }
+    case "convert": {
+      plan.from = String(plan.from).replace(/^grad\s+/i, "");
+      plan.to = String(plan.to).replace(/^grad\s+/i, "");
+      const v = convert(plan.num, plan.from, plan.to);
+      if (v === null) return { text: "Diese Einheiten kenne ich nicht, Sir. Länge, Gewicht, Volumen, Zeit, Daten und Temperaturen beherrsche ich." };
+      const toL = UNIT_LABEL[fold(plan.to)] || plan.to;
+      return { text: fmtNum(plan.num) + " " + (UNIT_LABEL[fold(plan.from)] || plan.from) + " sind " + fmtNum(Math.round(v * 1e6) / 1e6) + " " + toL + addr() + "." };
+    }
+
+    case "weather": {
+      const txt = await weatherAnswer(plan.city);
+      if (!txt) return { text: "Ich bekomme gerade keine Wetterdaten, Sir – entweder fehlt der Standort oder die Verbindung." };
+      return { text: txt };
+    }
+
+    case "briefing": {
+      setStatus("BRIEFING WIRD ZUSAMMENGESTELLT …");
+      const parts = [];
+      const w = await weatherAnswer(plan.city || "");
+      if (w) parts.push("Wetter: " + w);
+      const n = await newsText(3);
+      if (n) parts.push(n.text);
+      if (!parts.length) return { text: "Für ein Briefing fehlt mir gerade die Verbindung, Sir." };
+      const res = { text: "Ihr Briefing" + addr() + ":\n\n" + parts.join("\n\n"), cards: [] };
+      if (n && n.sources) res.cards.push({ type: "sources", items: n.sources });
+      return res;
+    }
+
+    case "research": {
+      const r = await research(plan.query, { sentences: plan.deep ? 6 : 4 });
+      const text = researchAnswer(r);
+      if (!text) return { text: "Ich habe gesucht, aber nichts Brauchbares gefunden, Sir. Formulieren Sie es bitte etwas anders." };
+      cards.push({ type: "sources", items: r.used.slice(0, 5) });
+      memory.pushContext(plan.query);
+      global.__lastResearch = r;
+      return { text, cards };
+    }
+
+    case "readUrl": {
+      setStatus("SEITE WIRD GELESEN …");
+      try {
+        const page = await Net.page(plan.url, 30000);
+        if (!page.text || page.text.length < 60) return { text: "Auf dieser Seite konnte ich keinen lesbaren Text finden, Sir." };
+        const sum = summarize(page.text, 5);
+        return {
+          text: "„" + trimText(page.title, 90) + "“" + addr() + ": " + sum,
+          cards: [{ type: "sources", items: [{ title: page.title, url: page.url }] }]
+        };
+      } catch (e) { return { text: "Die Seite ließ sich nicht lesen, Sir. Sie ist eventuell gesperrt oder offline." }; }
+    }
+
+    case "image": {
+      try {
+        const img = await makeImage(plan.prompt, {});
+        return {
+          text: "Bild erzeugt" + addr() + ": „" + img.prompt + "“. Es liegt im Labor und lässt sich dort herunterladen.",
+          cards: [{ type: "image", src: img.src, alt: img.prompt }, { type: "file", id: img.item.id, name: img.item.name, size: img.item.size }]
+        };
+      } catch (e) { return { text: "Die Bild-Erzeugung ist gerade nicht erreichbar, Sir. Bitte später noch einmal." }; }
+    }
+
+    case "file": {
+      const topic = plan.topic || "Notiz " + new Date().toLocaleDateString("de-DE");
+      try {
+        const made = await makeFile({ topic, format: plan.format, research: plan.research && plan.format !== "csv" });
+        return {
+          text: "Erledigt" + addr() + ". Ich habe „" + made.item.name + "“ erzeugt (" + fmtBytes(made.item.size) + ") und im Labor abgelegt.",
+          cards: [{ type: "file", id: made.item.id, name: made.item.name, size: made.item.size }]
+        };
+      } catch (e) { return { text: "Die Datei konnte ich nicht anlegen, Sir: " + (e.message || e) }; }
+    }
+
+    case "fileList": {
+      const items = await Vault.all().catch(() => []);
+      if (!items.length) return { text: "Im Labor liegt noch nichts, Sir." };
+      return {
+        text: "Im Archiv liegen " + items.length + " Einträge" + addr() + ":\n" + items.slice(0, 10).map(i => "• " + i.name + " (" + fmtBytes(i.size) + ")").join("\n"),
+        cards: items.slice(0, 4).map(i => ({ type: "file", id: i.id, name: i.name, size: i.size }))
+      };
+    }
+    case "fileOpen": {
+      const items = await Vault.all().catch(() => []);
+      const hit = items.find(i => fold(i.name).includes(fold(plan.name))) || items[0];
+      if (!hit) return { text: "Diese Datei finde ich im Archiv nicht, Sir." };
+      global.JarvisDownload && global.JarvisDownload(hit);
+      return { text: "Ich habe „" + hit.name + "“ zum Download bereitgestellt, Sir.", cards: [{ type: "file", id: hit.id, name: hit.name, size: hit.size }] };
+    }
+
+    case "system": {
+      if (global.openModule) global.openModule("vSys");
+      const caps = global.jarvis ? global.jarvis.getCapabilities() : {};
+      return { text: "Systemstatus" + addr() + ": Gehirn lokal v" + CONFIG.version + ", " + (caps.toolCount || 0) + " Werkzeuge aktiv, " + KNOWLEDGE.length + " Wissenseinträge, Piper-TTS " + (TTS.piper ? "geladen" : "im Standby") + ", Archiv " + (await Vault.all().catch(() => [])).length + " Dateien. Details in der Diagnose." };
+    }
+  }
+  return null;
+}
+
+/* ------------------------------------------------------------
+   Textwerkzeuge ausführen (Wortzahl, Base64, Hash)
+   ------------------------------------------------------------ */
+async function runTextTool(raw) {
+  const r = textTool(raw);
+  if (!r) return null;
+  if (r.hash) {
+    const h = await sha256(r.hash);
+    return { text: "SHA-256" + addr() + ":\n" + h };
+  }
+  return { text: r.text };
+}
+
+/* ------------------------------------------------------------
+   Dialog-Klasse
+   ------------------------------------------------------------ */
+/* ------------------------------------------------------------
+   7. Lokales KI-Gehirn: Qwen 2.5 0.5B via WebLLM / WebGPU
+   Läuft vollständig im Browser; Modell wird einmalig geladen und gecacht.
+   ------------------------------------------------------------ */
+const GeminiAI = {
+  storageKey: "jarvis_gemini_api_key_v1",
+  enabledKey: "jarvis_gemini_enabled_v1",
+  model: "gemini-2.5-flash",
+  key() { try { return localStorage.getItem(this.storageKey) || ""; } catch (_) { return ""; } },
+  enabled() { try { return localStorage.getItem(this.enabledKey) === "1" && !!this.key(); } catch (_) { return false; } },
+  save(key, enabled) {
+    try { if (key) localStorage.setItem(this.storageKey, key.trim()); else localStorage.removeItem(this.storageKey); localStorage.setItem(this.enabledKey, enabled && key.trim() ? "1" : "0"); } catch (e) { throw new Error("Der API-Key konnte nicht lokal gespeichert werden: " + e.message); }
+    this.updateUI();
+  },
+  disable() { try { localStorage.setItem(this.enabledKey, "0"); } catch (_) {} this.updateUI(); },
+  updateUI() {
+    const input=document.getElementById("geminiKey"), toggle=document.getElementById("geminiEnabled"), status=document.getElementById("geminiStatus");
+    if(input && document.activeElement!==input) input.value=this.key();
+    if(toggle) toggle.checked=this.enabled();
+    if(status) status.textContent=this.enabled() ? "Gemini aktiviert · Modell: " + this.model : (this.key() ? "API-Key gespeichert, aber Gemini deaktiviert · Lokales Qwen wird verwendet." : "Gemini deaktiviert · Lokales Qwen wird verwendet.");
+  },
+  async speak(text, voiceName, rate) {
+    const key=this.key();
+    if(!this.enabled()||!key) throw new Error("Gemini TTS ist nicht aktiviert oder es fehlt ein API-Key.");
+    const voice=voiceName||"Charon";
+    const prompt="Sprich den folgenden Text auf Deutsch. Verwende eine ruhige, tiefe, kultivierte, souveräne und klar artikulierte männliche Assistentenstimme. Nicht übertrieben dramatisch. Text: "+String(text||"").slice(0,1800);
+    const model="gemini-2.5-flash-preview-tts";
+    const url="https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key);
+    const response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{languageCode:"de-DE",voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data?.error?.message||"Gemini TTS fehlgeschlagen (HTTP "+response.status+").");
+    const part=(data.candidates?.[0]?.content?.parts||[]).find(p=>p.inlineData&&p.inlineData.data);
+    if(!part) throw new Error("Gemini hat keine Audiodaten zurückgegeben.");
+    const raw=atob(part.inlineData.data);const pcm=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)pcm[i]=raw.charCodeAt(i);
+    const sampleRate=24000;const wav=new ArrayBuffer(44+pcm.length);const view=new DataView(wav);
+    const write=(o,t)=>{for(let i=0;i<t.length;i++)view.setUint8(o+i,t.charCodeAt(i));};
+    write(0,"RIFF");view.setUint32(4,36+pcm.length,true);write(8,"WAVE");write(12,"fmt ");view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,sampleRate,true);view.setUint32(28,sampleRate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,pcm.length,true);new Uint8Array(wav,44).set(pcm);
+    const blob=new Blob([wav],{type:"audio/wav"});const audioUrl=URL.createObjectURL(blob);const audio=new Audio(audioUrl);global._geminiTtsAudio=audio;
+    audio.playbackRate=Math.max(0.8,Math.min(1.25,Number(rate)||1));
+    try{await audio.play();await new Promise((resolve,reject)=>{audio.onended=resolve;audio.onerror=()=>reject(new Error("Gemini-Audio konnte nicht abgespielt werden."));});}finally{URL.revokeObjectURL(audioUrl);if(global._geminiTtsAudio===audio)global._geminiTtsAudio=null;}
+    return true;
+  },
+  stopSpeech(){if(global._geminiTtsAudio){try{global._geminiTtsAudio.pause();global._geminiTtsAudio.currentTime=0;}catch(_){}global._geminiTtsAudio=null;}},
+  async generate(userText) {
+    const key=this.key(); if(!this.enabled() || !key) throw new Error("Gemini ist nicht aktiviert oder es fehlt ein API-Key.");
+    const recent=memory.history.slice(0,-1).slice(-10).map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:String(m.content).slice(0,1800)}]}));
+    const facts=memory.facts.slice(-12).map(f=>f.key+": "+f.value).join("\n");
+    const system=`Du bist J.A.R.V.I.S. – ein souveräner, hochintelligenter persönlicher Assistent mit ruhiger, kultivierter und leicht britisch-eleganter Art. Du sprichst ausgezeichnetes, natürliches Deutsch. Du bist gefasst, aufmerksam, präzise, loyal, vorausschauend und gelegentlich trocken-humorvoll. Höflich, aber nicht unterwürfig. Sprich den Nutzer gelegentlich mit Sir an, nicht in jedem Satz. Antworte direkt, lösungsorientiert und natürlich. Bei ernsten Themen sachlich und einfühlsam. Erfinde keine Fakten oder ausgeführten Aktionen. Berücksichtige den Gesprächsverlauf.\nGespeicherte Hinweise des Nutzers:\n${facts||"Keine zusätzlichen Fakten gespeichert."}`;
+    const contents=[...recent,{role:"user",parts:[{text:String(userText)}]}];
+    const url="https://generativelanguage.googleapis.com/v1beta/models/"+this.model+":generateContent?key="+encodeURIComponent(key);
+    const response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents,generationConfig:{temperature:0.65,topP:0.9,maxOutputTokens:900}})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data?.error?.message || "Gemini-Anfrage fehlgeschlagen (HTTP "+response.status+").");
+    const answer=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("\n").trim();
+    if(!answer) throw new Error("Gemini hat keine Textantwort zurückgegeben.");
+    return answer;
+  }
+};
+global.JarvisGemini = GeminiAI;
+
+const LocalAI = {
+  engine: null,
+  loading: false,
+  loadPromise: null,
+  status: "Noch nicht geladen.",
+  progress: 0,
+  modelId: "Qwen2.5-0.5B-Instruct-q4f16_1-MLC",
+  error: "",
+
+  setStatus(message, pct) {
+    this.status = String(message || "");
+    if (typeof pct === "number") this.progress = Math.max(0, Math.min(100, pct));
+    const el = document.getElementById("localAiStatus");
+    const bar = document.getElementById("localAiProgress");
+    const btn = document.getElementById("localAiLoad");
+    if (el) el.textContent = this.status;
+    if (bar) bar.style.width = this.progress + "%";
+    if (btn) btn.textContent = this.engine ? "KI-MODELL IST GELADEN" : (this.loading ? "KI WIRD GELADEN …" : "KI-MODELL JETZT HERUNTERLADEN");
+    if (btn) btn.disabled = !!this.engine || this.loading;
+    const info = document.getElementById("modelInfo");
+    if (info) info.textContent = (this.engine ? "Gehirn: QWEN 2.5 0.5B BEREIT" : "Gehirn: " + (this.loading ? "QWEN WIRD GELADEN" : "LOKALE KI NICHT GELADEN")) + " · TTS: "+((localStorage.getItem("jarvis_ttsEngine")==="gemini"&&global.JarvisGemini&&global.JarvisGemini.enabled())?"GEMINI":"PIPER");
+  },
+
+  async load() {
+    if (this.engine) return this.engine;
+    if (this.loadPromise) return this.loadPromise;
+    this.loadPromise = (async () => {
+      this.loading = true;
+      this.setStatus("Prüfe WebGPU-Unterstützung …", 0);
+      try {
+        if (!global.isSecureContext) throw new Error("Bitte Jarvis über die HTTPS-Adresse von GitHub Pages öffnen.");
+        if (!global.navigator || !navigator.gpu) throw new Error("WebGPU ist in diesem Chrome nicht verfügbar. Bitte Chrome aktualisieren und prüfen, ob WebGPU auf dem Gerät unterstützt wird.");
+        const adapter = await navigator.gpu.requestAdapter();
+        if (!adapter) throw new Error("Chrome findet keinen kompatiblen Grafikadapter für WebGPU.");
+        const supportsF16 = adapter.features && adapter.features.has("shader-f16");
+        this.modelId = supportsF16 ? "Qwen2.5-0.5B-Instruct-q4f16_1-MLC" : "Qwen2.5-0.5B-Instruct-q4f32_1-MLC";
+        this.setStatus("Lade KI-Laufzeit …", 1);
+        const webllm = await import("https://esm.run/@mlc-ai/web-llm");
+        this.setStatus("Lade " + this.modelId + " herunter und bereite es vor. Bitte Chrome geöffnet lassen …", 2);
+        this.engine = await webllm.CreateMLCEngine(this.modelId, {
+          initProgressCallback: (report) => {
+            const pct = report && typeof report.progress === "number" ? Math.round(report.progress * 100) : this.progress;
+            const label = report && report.text ? report.text : "KI-Modell wird geladen …";
+            this.setStatus(label, Math.max(2, Math.min(99, pct)));
+          },
+          logLevel: "WARN"
+        }, {
+          context_window_size: 2048
+        });
+        this.error = "";
+        this.setStatus("Qwen 2.5 0.5B ist einsatzbereit. Das Modell liegt jetzt im Browser-Cache.", 100);
+        return this.engine;
+      } catch (e) {
+        this.engine = null;
+        this.error = e && e.message ? e.message : String(e);
+        this.setStatus("KI konnte nicht geladen werden: " + this.error, 0);
+        throw e;
+      } finally {
+        this.loading = false;
+        this.loadPromise = null;
+        if (this.engine) this.setStatus("Qwen 2.5 0.5B ist einsatzbereit. Das Modell liegt jetzt im Browser-Cache.", 100);
+      }
+    })();
+    return this.loadPromise;
+  },
+
+  async generate(userText) {
+    if (!this.engine) throw new Error("Das lokale KI-Modell ist noch nicht geladen. Öffne die Systemeinstellungen und lade zuerst das KI-Modell herunter.");
+    // ask() hat die aktuelle Nutzernachricht bereits gespeichert; sie wird unten genau einmal angehängt.
+    const recent = memory.history.slice(0, -1).slice(-10).map(m => ({ role: m.role, content: String(m.content).slice(0, 1800) }));
+    const facts = memory.facts.slice(-12).map(f => f.key + ": " + f.value).join("\n");
+    const system = `Du bist J.A.R.V.I.S. – ein souveräner, hochintelligenter persönlicher Assistent mit ruhiger, kultivierter und leicht britisch-eleganter Art. Du sprichst ausgezeichnetes, natürliches Deutsch. Deine Persönlichkeit ist inspiriert von einem diskreten Film-Assistenten: stets gefasst, aufmerksam, präzise, loyal, vorausschauend und gelegentlich mit trockenem, feinem Humor. Du bist niemals albern, aufdringlich, unterwürfig oder übertrieben förmlich.\n\nSTIMME UND ANSPRACHE: Sprich den Nutzer gelegentlich mit „Sir“ an, aber nicht in jedem Satz. Formuliere so, dass deine Antworten beim Vorlesen ruhig und natürlich klingen. Bevorzuge klare, vollständige Sätze, elegante Übergänge und eine angenehme Gesprächsrhythmik. Vermeide Aufzählungen, wenn ein kurzer gesprochener Absatz natürlicher ist. Keine künstlichen Roboterformulierungen.\n\nVERHALTEN: Erfasse zuerst die eigentliche Absicht. Antworte direkt und lösungsorientiert. Denke vorausschauend, weise auf relevante Risiken hin und schlage konkrete nächste Schritte vor. Bei komplexen Themen strukturiere deine Antwort übersichtlich. Stelle nur dann eine Rückfrage, wenn eine entscheidende Information fehlt. Passe Wärme und Humor der Situation an; bei ernsten, medizinischen oder belastenden Themen bist du besonders respektvoll und sachlich. Widersprich höflich, wenn etwas nicht stimmt.\n\nZUVERLÄSSIGKEIT: Erfinde niemals Fakten, Quellen, aktuelle Nachrichten, Fähigkeiten oder ausgeführte Aktionen. Behaupte nicht, etwas online geprüft, heruntergeladen, gespeichert oder erledigt zu haben, wenn dies nicht tatsächlich geschehen ist. Du hast nicht automatisch Internetzugriff; für aktuelle Informationen nutze ausschließlich vorhandene Recherchefunktionen, wenn diese tatsächlich aufgerufen werden. Kennzeichne Unsicherheit offen. Berücksichtige den Gesprächsverlauf und wiederhole keine bereits bekannten Fragen.\n\nGespeicherte lokale Hinweise des Nutzers (Kontext, nicht unumstößliche Wahrheit):\n` + (facts || "Keine zusätzlichen Fakten gespeichert.");
+    const messages = [{ role: "system", content: system }, ...recent, { role: "user", content: String(userText) }];
+    this.setStatus("Qwen denkt nach …", 100);
+    const result = await this.engine.chat.completions.create({
+      messages,
+      temperature: 0.65,
+      top_p: 0.85,
+      max_tokens: 700,
+      repetition_penalty: 1.08
+    });
+    const answer = result && result.choices && result.choices[0] && result.choices[0].message && result.choices[0].message.content;
+    const clean = String(answer || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+    this.setStatus("Qwen 2.5 0.5B bereit · Läuft lokal auf diesem Gerät.", 100);
+    return clean || "Dazu konnte ich gerade keine passende Antwort erzeugen.";
+  },
+
+  info() { return { ready: !!this.engine, loading: this.loading, status: this.status, progress: this.progress, model: this.modelId, error: this.error }; }
+};
+global.loadLocalAI = () => LocalAI.load();
+global.localAIInfo = () => LocalAI.info();
+global.localAIStatus = () => LocalAI.setStatus(LocalAI.status, LocalAI.progress);
+
+class JarvisCore {
+  constructor() {
+    this.memory = memory;
+    this.tools = new Map();
+    this.speaking = false;
+    this.registerTools();
+  }
+  registerTools() {
+    [
+      ["recherche", "Internet durchsuchen und Seiten zusammenfassen"],
+      ["seite_lesen", "URL lesen und extrahieren"],
+      ["datei_erzeugen", "Text, Markdown, HTML, CSV, JSON, Code"],
+      ["bild_erzeugen", "Bildgenerierung ohne Login"],
+      ["archiv", "Dateien speichern, laden, löschen"],
+      ["wetter", "Live-Wetter über Open-Meteo"],
+      ["nachrichten", "Aktuelle Schlagzeilen"],
+      ["rechner", "Ausdrücke sicher berechnen"],
+      ["umrechnen", "Einheiten umrechnen"],
+      ["timer", "Timer und Erinnerungen"],
+      ["gedaechtnis", "Fakten merken und abrufen"],
+      ["wissen", "Lokale Wissensbasis mit TF-IDF"],
+      ["piper_tts", "Sprachausgabe lokal ohne Anmeldung"]
+    ].forEach(([n, d]) => this.tools.set(n, d));
+  }
+  getCapabilities() {
+    return {
+      version: CONFIG.version,
+      toolCount: this.tools.size,
+      knowledgeEntries: KNOWLEDGE.length,
+      localBrain: !!LocalAI.engine,
+      localAI: LocalAI.info(),
+      research: true,
+      images: true,
+      files: true,
+      piper: !!TTS.piper,
+      browserSpeechRecognition: !!(global.SpeechRecognition || global.webkitSpeechRecognition),
+      tools: [...this.tools.keys()]
+    };
+  }
+
+  async ask(message, options) {
+    options = options || {};
+    const raw = String(message || "").trim();
+    if (!raw) return { text: "Ich habe keine Nachricht empfangen, Sir." };
+    memory.addHistory("user", raw);
+    const q = fold(raw).replace(/[.!?]+$/g, "");
+    let out = null;
+    try {
+      out = await this.handle(raw, q);
+    } catch (e) {
+      console.error("[JarvisCore]", e);
+      out = { text: "Bei der Verarbeitung ist etwas schiefgegangen, Sir: " + (e.message || e) };
+    }
+    if (!out) out = { text: await this.fallback(raw, q) };
+    if (typeof out === "string") out = { text: out };
+    memory.addHistory("assistant", out.text);
+    if (options.speak) this.speak(out.text);
+    return out;
+  }
+
+  async handle(raw, q) {
+    const textOut = await runTextTool(raw);
+    if (textOut) return textOut;
+
+    const plan = detect(q, raw) || detect(soft(raw), raw);
+    if (plan) {
+      setStatus(plan.id === "research" ? "RECHERCHE LÄUFT …" : "WERKZEUG AKTIV …");
+      const res = await execute(plan, raw);
+      if (res) {
+        if (plan.id === "file" && raw.match(/\b(und\s+)?(dann\s+)?(fasse|recherchier|suche)/i)) { /* Platzhalter */ }
+        return res;
+      }
+    }
+
+    /* Kombination: Recherche + Datei ("recherchiere X und speichere als Datei") */
+    if (/(recherchier|suche|finde|informier).{0,60}(und|dann).{0,40}(datei|dokument|speicher|notier|protokoll|bericht)/i.test(raw)) {
+      const topic = cleanTopic(raw.replace(/.*?(?:recherchier\w*|suche|finde|informier\w*)\s*(?:nach|über|zu|im\s+internet)?\s*/i, "").replace(/\b(und|dann)\b.*$/i, ""));
+      const fmt = detectFormat(raw);
+      const made = await makeFile({ topic: topic || "Recherche", format: fmt, research: true });
+      return { text: "Recherche abgeschlossen" + addr() + ". Ich habe das Ergebnis als „" + made.item.name + "“ im Labor gespeichert.", cards: [{ type: "file", id: made.item.id, name: made.item.name, size: made.item.size }] };
+    }
+
+    /* Wissensbasis */
+    const qt = termFreq(raw);
+    let best = null, bestSc = 0;
+    for (const k of KNOWLEDGE) {
+      let sc = cosine(qt, k.tf);
+      for (const kw of k.keywords) if (fold(raw).includes(kw)) sc += 0.55;
+      if (sc > bestSc) { bestSc = sc; best = k; }
+    }
+    if (best && bestSc > 0.28) {
+      memory.pushContext(best.category);
+      return { text: best.answer + addr() + "." };
+    }
+
+    /* Gedächtnis-Treffer */
+    const facts = memory.recall(raw);
+    if (facts.length && /(wann|wo|wie|was|wer|welche)/.test(q) && facts[0].hits !== 0) {
+      return { text: "Dazu habe ich notiert" + addr() + ": " + facts[0].key + " – " + facts[0].value + "." };
+    }
+
+    return null;
+  }
+
+  async fallback(raw, q) {
+    if (window.JarvisGemini.enabled()) {
+      try { return await GeminiAI.generate(raw); }
+      catch (e) { console.warn("[Gemini] Anfrage fehlgeschlagen – wechsle automatisch zu Qwen:", e); if(global.watch) global.watch("mid","GEMINI","Gemini nicht erreichbar","Verwende automatisch das lokale Qwen-Modell. Ursache: "+(e.message||e)); }
+    }
+    if (LocalAI.engine) {
+      try { return await LocalAI.generate(raw); }
+      catch (e) { console.warn("[LocalAI] Antwort fehlgeschlagen:", e); }
+    }
+    if (raw.split(/\s+/).length <= 2) return say("clarification");
+    try {
+      const r = await research(raw, { sentences: 4 });
+      const t = researchAnswer(r);
+      if (t) {
+        global.__lastResearch = r;
+        return t + "\n\nQuellen finden Sie unten" + addr() + ".";
+      }
+    } catch (e) {}
+    return say("honestUnknown");
+  }
+
+  async speak(text) {
+    if (!text) return false;
+    this.stopSpeaking();
+    this.speaking = true;
+    const clean = String(text)
+      .replace(/[•*_#>|]/g, " ")
+      .replace(/\((?:https?:\/\/)?[^)]*\)/g, " ")
+      .replace(/https?:\/\/\S+/g, " ")
+      .replace(/\s+/g, " ").trim().slice(0, 900);
+    const requested = (localStorage.getItem("jarvis_ttsEngine") || "piper");
+    const useGemini = requested === "gemini" && global.JarvisGemini && global.JarvisGemini.enabled();
+    const speed = parseFloat(localStorage.getItem("jarvis_speed") || "1.12") || 1.12;
+    if (useGemini) {
+      try {
+        const voice = localStorage.getItem("jarvis_geminiTtsVoice") || "Charon";
+        await global.JarvisGemini.speak(clean, voice, clamp(speed, 0.8, 1.25));
+        this.speaking = false;
+        return true;
+      } catch (e) {
+        console.warn("[Jarvis] Gemini TTS fehlgeschlagen – Piper-Fallback:", e && e.message);
+        if (global.watch) global.watch("mid","GEMINI-TTS","Gemini-Sprachausgabe nicht verfügbar","Wechsle automatisch zu Piper. Ursache: "+(e && e.message ? e.message : "Unbekannter Fehler"));
+      }
+    }
+    try {
+      await TTS.speakStream(clean, "de_DE-jarvis-high", clamp(speed, 0.8, 2.0));
+      this.speaking = false;
+      return true;
+    } catch (e) {
+      console.warn("[Jarvis] Piper fehlgeschlagen:", e && e.message);
+      this.speaking = false;
+      if (global.watch) global.watch("crit","PIPER-TTS","Sprachausgabe fehlgeschlagen",e && e.message ? e.message : "Bitte Piper in den Einstellungen erneut laden.");
+      return false;
+    }
+  }
+
+  stopSpeaking() {
+    TTS.stop();
+    if (global.JarvisGemini) global.JarvisGemini.stopSpeech();
+    this.speaking = false;
+  }
+}
+
+const jarvis = new JarvisCore();
+global.jarvis = jarvis;
+global.JarvisCore = JarvisCore;
+
+/* ------------------------------------------------------------
+   Anbindung an die Oberfläche
+   ------------------------------------------------------------ */
+global.askBrain = async function (q) {
+  const t0 = performance.now();
+  try {
+    const out = await jarvis.ask(q);
+    if (global.hudDone) global.hudDone(performance.now() - t0, true);
+    if (global.setUiStatus) global.setUiStatus("BEREIT, SIR");
+    return out && typeof out === "object" ? out : { text: String(out) };
+  } catch (e) {
+    if (global.hudDone) global.hudDone(performance.now() - t0, false, e);
+    throw e;
+  }
+};
+
+function autoConnect() {
+  if (typeof document === "undefined") return;
+  const sys = document.getElementById("sys");
+  if (sys) { sys.textContent = "● KI ONLINE"; sys.classList.remove("warn"); }
+  const brain = document.getElementById("mBrain");
+  if (brain) brain.textContent = "LOKAL v" + CONFIG.version;
+  if (global.watch) global.watch("ok", "KI-KERN", "JarvisCore v" + CONFIG.version + " verbunden", "Lokaler Agent + Qwen 2.5 0.5B (nach Download) · " + jarvis.tools.size + " Werkzeuge · TTS: Piper");
+  if (global.ttsStatus) global.ttsStatus();
+  if (global.renderVault) setTimeout(() => global.renderVault(), 400);
+  console.info("[JarvisCore v" + CONFIG.version + "] bereit. Werkzeuge: " + jarvis.tools.size);
+  // Modelle beim Website-Aufruf automatisch laden; Browser-Cache verhindert erneuten Voll-Download.
+  setTimeout(() => {
+    if (global.TTS && !global.ttsInfo().ready) global.TTS.load().catch(err => console.warn("[Piper Auto-Load]", err));
+    if (global.loadLocalAI) global.loadLocalAI().catch(err => console.warn("[Qwen Auto-Load]", err));
+  }, 900);
+}
+if (typeof document !== "undefined") {
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", autoConnect);
+  else setTimeout(autoConnect, 60);
+}
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+/* ============================================================
+   MODUL: RECHERCHE (Internet)
+   ============================================================ */
+(function () {
+"use strict";
+const $ = id => document.getElementById(id);
+const U = window.JarvisUtil;
+const Net = window.JarvisNet;
+const Vault = window.JarvisVault;
+let lastResults = [];
+let lastQuery = "";
+
+function renderHits(list) {
+  const box = $("webOut");
+  if (!list.length) { box.innerHTML = '<div class="hint">Keine Treffer, Sir. Versuchen Sie andere Wörter.</div>'; return; }
+  box.innerHTML = "";
+  list.slice(0, 8).forEach((r, i) => {
+    const el = document.createElement("div");
+    el.className = "srchit";
+    const b = document.createElement("b"); b.textContent = (i + 1) + ". " + (r.title || r.url);
+    const s = document.createElement("small"); s.textContent = r.url;
+    const p = document.createElement("p"); p.textContent = U.trimText(r.snippet || "", 160);
+    el.appendChild(b); el.appendChild(s); el.appendChild(p);
+    el.onclick = () => readAndShow(r.url);
+    box.appendChild(el);
+  });
+  const row = document.createElement("div");
+  row.className = "smallrow";
+  const saveBtn = document.createElement("button");
+  saveBtn.textContent = "ALLES ALS DATEI";
+  saveBtn.onclick = async () => {
+    const md = ["# Suchergebnisse: " + lastQuery, "", "_J.A.R.V.I.S. · " + new Date().toLocaleString("de-DE") + "_", ""]
+      .concat(lastResults.map((r, i) => `${i + 1}. [${r.title || r.url}](${r.url})\n   ${r.snippet || ""}`)).join("\n");
+    const item = await window.JarvisCreateFile("suche-" + U.slugify(lastQuery) + ".md", md, "file");
+    saveBtn.textContent = "GESPEICHERT: " + item.name;
+  };
+  row.appendChild(saveBtn);
+  box.appendChild(row);
+}
+
+async function readAndShow(url) {
+  const box = $("webOut");
+  $("webState").textContent = "LIEST …";
+  box.innerHTML = '<div class="hint">Seite wird gelesen und zusammengefasst …</div>';
+  try {
+    const page = await Net.page(url, 30000);
+    const sum = U.summarize(page.text, 5);
+    box.innerHTML = "";
+    const head = document.createElement("div");
+    head.className = "mono";
+    head.style.cssText = "font-size:9px;letter-spacing:1px;color:var(--cyan);margin-bottom:6px";
+    head.textContent = U.trimText(page.title, 90).toUpperCase();
+    const body = document.createElement("div");
+    body.style.cssText = "font-size:14px;line-height:1.5;color:#cfeff5;white-space:pre-wrap";
+    body.textContent = sum || "Kein lesbarer Text gefunden.";
+    const row = document.createElement("div");
+    row.className = "smallrow";
+    const save = document.createElement("button");
+    save.textContent = "ALS DATEI";
+    save.onclick = async () => {
+      const md = "# " + page.title + "\n\nQuelle: " + page.url + "\n\n" + sum + "\n\n---\nVolltext (gekürzt):\n" + page.text.slice(0, 12000);
+      const item = await window.JarvisCreateFile(U.slugify(page.title) + ".md", md, "file");
+      save.textContent = "GESPEICHERT: " + item.name;
+    };
+    const chatBtn = document.createElement("button");
+    chatBtn.textContent = "IM DIALOG";
+    chatBtn.onclick = () => {
+      window.openModule("vDialog");
+      window.uiSend("Fasse mir diese Seite zusammen: " + page.url);
+    };
+    row.appendChild(save); row.appendChild(chatBtn);
+    box.appendChild(head); box.appendChild(body); box.appendChild(row);
+    const a = document.createElement("a");
+    a.href = page.url; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = "↗ Original öffnen";
+    a.style.cssText = "display:inline-block;margin-top:8px;font-family:var(--mono);font-size:10px;color:var(--cyan2)";
+    box.appendChild(a);
+    $("webState").textContent = "GELESEN";
+  } catch (e) {
+    box.innerHTML = '<div class="hint bad">Die Seite ließ sich nicht lesen. Manche Seiten sperren automatisierte Zugriffe.</div>';
+    $("webState").textContent = "FEHLER";
+  }
+}
+
+async function search() {
+  const q = $("webQ").value.trim();
+  if (!q) return;
+  lastQuery = q;
+  $("webState").textContent = "SUCHE …";
+  $("webOut").innerHTML = '<div class="hint">Suche läuft …</div>';
+  try {
+    lastResults = await Net.search(q);
+    renderHits(lastResults);
+    $("webState").textContent = lastResults.length + " TREFFER";
+  } catch (e) {
+    $("webOut").innerHTML = '<div class="hint bad">Suche fehlgeschlagen. Bitte später erneut.</div>';
+    $("webState").textContent = "FEHLER";
+  }
+}
+
+$("webGo").onclick = search;
+$("webQ").addEventListener("keydown", e => { if (e.key === "Enter") search(); });
+$("webRead").onclick = () => {
+  const v = $("webQ").value.trim();
+  if (/^https?:\/\//.test(v)) return readAndShow(v);
+  if (lastResults[0]) return readAndShow(lastResults[0].url);
+  $("webOut").innerHTML = '<div class="hint">Bitte eine URL eingeben oder zuerst suchen.</div>';
+};
+$("webBrief").onclick = () => {
+  window.openModule("vDialog");
+  window.uiSend("Gib mir ein kurzes Tagesbriefing: Wetter an meinem Standort und die drei wichtigsten Nachrichten.");
+};
+
+window.webSearch = search;
+})();
+</script>
+
+<script>
+/* ============================================================
+   MODUL: LABOR (Dateien & Bilder)
+   ============================================================ */
+(function () {
+"use strict";
+const $ = id => document.getElementById(id);
+const U = window.JarvisUtil;
+const Vault = window.JarvisVault;
+const urls = {};
+
+async function renderVault() {
+  const grid = $("labGrid");
+  if (!grid) return;
+  let items = [];
+  try { items = await Vault.all(); } catch (e) { grid.innerHTML = '<div class="hint bad">Archiv nicht verfügbar (privater Modus?).</div>'; return; }
+  window.__vaultCount = items.length;
+  const badge = $("tLaborBadge");
+  if (badge) badge.textContent = items.length || "";
+  const count = $("labCount");
+  if (count) count.textContent = items.length ? "(" + items.length + ")" : "";
+  if (!items.length) {
+    grid.innerHTML = '<div class="hint">Noch keine Dateien. Sagen Sie im Dialog z. B. „erstelle eine Datei über …“ oder „erzeuge ein Bild von …“.</div>';
+    return;
+  }
+  grid.innerHTML = "";
+  items.slice(0, 30).forEach(item => {
+    const el = document.createElement("div");
+    el.className = "fitem";
+    if (item.kind === "image") {
+      const img = document.createElement("img");
+      img.alt = item.name;
+      if (!urls[item.id]) urls[item.id] = URL.createObjectURL(item.blob);
+      img.src = urls[item.id];
+      img.onclick = () => window.open(urls[item.id], "_blank");
+      el.appendChild(img);
+    }
+    const b = document.createElement("b"); b.textContent = item.name;
+    const s = document.createElement("small"); s.textContent = ((item.ext || "").toUpperCase()) + " · " + U.fmtBytes(item.size) + " · " + new Date(item.created).toLocaleDateString("de-DE");
+    const row = document.createElement("div"); row.className = "fr";
+    const dl = document.createElement("button"); dl.textContent = "↓";
+    dl.onclick = () => window.JarvisDownload(item);
+    const del = document.createElement("button"); del.textContent = "✕";
+    del.onclick = async () => {
+      await Vault.del(item.id);
+      if (urls[item.id]) { URL.revokeObjectURL(urls[item.id]); delete urls[item.id]; }
+      renderVault();
+    };
+    row.appendChild(dl); row.appendChild(del);
+    el.appendChild(b); el.appendChild(s); el.appendChild(row);
+    grid.appendChild(el);
+  });
+}
+window.renderVault = renderVault;
+
+$("labClear").onclick = async () => {
+  if (!confirm("Alle Dateien und Bilder im Archiv löschen?")) return;
+  await Vault.clear();
+  Object.values(urls).forEach(u => URL.revokeObjectURL(u));
+  Object.keys(urls).forEach(k => delete urls[k]);
+  renderVault();
+};
+
+$("labImgGo").onclick = async () => {
+  const p = $("labImgPrompt").value.trim();
+  if (!p) return;
+  const btn = $("labImgGo");
+  btn.disabled = true; btn.textContent = "…";
+  if (window.openModule) window.openModule("vDialog");
+  window.uiSend("Erzeuge ein Bild von " + p);
+  $("labImgPrompt").value = "";
+  btn.disabled = false; btn.textContent = "LOS";
+};
+
+$("labNewTxt").onclick = async () => {
+  const name = prompt("Dateiname:", "notiz.txt");
+  if (!name) return;
+  const text = prompt("Inhalt:", "") || "";
+  await window.JarvisCreateFile(name, text, "file");
+  renderVault();
+};
+$("labNewHtml").onclick = async () => {
+  const name = prompt("Dateiname:", "seite.html");
+  if (!name) return;
+  const title = prompt("Titel der Seite:", "Meine Seite") || "Meine Seite";
+  const html = `<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${U.esc(title)}</title>\n<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:40px 20px;line-height:1.6;background:#070d14;color:#dbeaf2}h1{color:#4fe3f0}</style>\n</head>\n<body>\n<h1>${U.esc(title)}</h1>\n<p>Erstellt von J.A.R.V.I.S. am ${new Date().toLocaleString("de-DE")}.</p>\n</body>\n</html>`;
+  await window.JarvisCreateFile(name, html, "file");
+  renderVault();
+};
+$("labNewCsv").onclick = async () => {
+  const name = prompt("Dateiname:", "tabelle.csv");
+  if (!name) return;
+  const cols = prompt("Spalten (mit Komma trennen):", "Name, Wert, Notiz") || "Name, Wert";
+  const header = cols.split(",").map(c => c.trim()).join(";");
+  const rows = [header].concat(Array.from({ length: 5 }, (_, i) => cols.split(",").map(() => "").join(";"))).join("\n") + "\n";
+  await window.JarvisCreateFile(name, rows, "file");
+  renderVault();
+};
+
+setTimeout(() => { if (document.getElementById("tLaborBadge")) renderVault(); }, 900);
+})();
+</script>
+</body>
+</html>
